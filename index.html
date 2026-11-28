@@ -912,6 +912,15 @@ let viewState = null;
 let timerHandle = null;
 let lastFinalPid = null;
 let lastPlayerSig = '';
+// Only touch the DOM when the screen's markup changed: rebuilding it on every timer tick replays
+// the CSS entry animations (fade-in, wordmark wobble, feed toasts), which is what made screens flash.
+let lastAppKey = null, lastScreen = null;
+function setApp(html, key = html){
+  if(key === lastAppKey) return false;
+  lastAppKey = key; app.innerHTML = html; return true;
+}
+// Fade in only when moving to a new screen, not on every refresh of the same one.
+function fadeClass(screen){ const changed = screen !== lastScreen; lastScreen = screen; return changed ? 'fade-in' : ''; }
 let myHand = [];           // Cards mode: this player's private hand
 let czPicker = null;       // Cards mode: { stage:'color'|'target', card, color, targetId }
 // Expose minimal hooks for test/debugging
@@ -981,6 +990,7 @@ function wordmarkHTML(text, cls=''){
 // ---------------- Render ----------------
 function render(){
   app.innerHTML = '';
+  lastAppKey = null; lastScreen = null;
   if(route.view==='home') return renderHome();
   if(route.view==='host') return renderHost();
   if(route.view==='player') return renderPlayer();
@@ -2117,8 +2127,7 @@ function hostRender(){
   const s = hostState;
   // Cards mode takes over the screen
   if(s.phase === 'cards_play'){
-    app.innerHTML = renderHostCards();
-    attachHostCardsHandlers();
+    if(setApp(renderHostCards())) attachHostCardsHandlers();
     return;
   }
   const left = Math.max(0, Math.ceil((s.deadline - Date.now())/1000));
@@ -2142,9 +2151,8 @@ function hostRender(){
   else if(s.phase==='scores') body = renderHostScores();
   else if(s.phase==='final') body = renderHostFinal();
 
-  app.innerHTML = `
-    ${showTimer ? `<div class="timer ${left<=5?'warn':''}">${left}s</div>` : ''}
-    ${megaTimer}
+  const screen = `${s.phase}|${s.round}|${s.voteIdx}`;
+  const main = `
     <div class="header">
       <div>${wordmarkHTML('ZANTANA','sm')}</div>
       <div class="row">
@@ -2154,8 +2162,15 @@ function hostRender(){
         <button class="pill" id="exitBtn" style="background:rgba(255,51,85,.16);color:var(--red);border-color:rgba(255,51,85,.35);cursor:pointer">Exit</button>
       </div>
     </div>
-    <div class="center"><div class="stack host fade-in">${body}</div></div>
+    <div class="center"><div class="stack host">${body}</div></div>
   `;
+  // Same screen, only the countdown moved: update the timer in place.
+  if(main === lastAppKey && screen === lastScreen){ updateTimerOnly(showTimer, left); return; }
+  document.querySelectorAll('.timer-mega').forEach(m => m.remove());
+  setApp(`
+    ${showTimer ? `<div class="timer ${left<=5?'warn':''}">${left}s</div>` : ''}
+    ${megaTimer}
+    ${main.replace('class="stack host"', `class="stack host ${fadeClass(screen)}"`)}`, main);
 
   if(s.phase==='lobby'){
     const btn = document.getElementById('startBtn');
@@ -2703,7 +2718,8 @@ function renderHostCards(){
   const dirClass = c.direction === -1 ? ' reverse' : '';
 
   // Feed
-  const feedHtml = c.feed.slice(-3).map(f => `<div class="feed-toast${f.kind==='big'?' big':''}" data-fid="${f.id}">${escapeHtml(f.msg)}</div>`).join('');
+  // Skip toasts that already played out, so a re-render doesn't pop old ones back up.
+  const feedHtml = c.feed.filter(f => Date.now() - f.t < 2500).slice(-3).map(f => `<div class="feed-toast${f.kind==='big'?' big':''}" data-fid="${f.id}">${escapeHtml(f.msg)}</div>`).join('');
 
   // Winner overlay
   const winnerOverlay = c.winner ? `
@@ -2886,7 +2902,7 @@ function updateTimerOnly(showTimer, left){
 
 function playerRender(){
   if(!viewState){
-    app.innerHTML = `<div class="center"><div class="stack" style="text-align:center"><h1>${roomCode}</h1><div class="sub">Connecting to host…</div><div class="help">Make sure the host's screen is open.</div></div></div>`;
+    setApp(`<div class="center"><div class="stack" style="text-align:center"><h1>${roomCode}</h1><div class="sub">Connecting to host…</div><div class="help">Make sure the host's screen is open.</div></div></div>`);
     return;
   }
   const s = viewState;
@@ -2894,8 +2910,7 @@ function playerRender(){
 
   // Cards mode takes over the screen
   if(s.phase === 'cards_play'){
-    app.innerHTML = renderPlayerCards(myP);
-    attachPlayerCardsHandlers();
+    if(setApp(renderPlayerCards(myP))) attachPlayerCardsHandlers();
     return;
   }
 
@@ -2928,7 +2943,7 @@ function playerRender(){
   else if(s.phase==='scores') body = renderPlayerScores(myP);
   else if(s.phase==='final') body = renderPlayerFinal(myP);
 
-  app.innerHTML = `
+  if(!setApp(`
     ${showTimer ? `<div class="timer ${left<=5?'warn':''}">${left}s</div>` : ''}
     <div class="header">
       <div>${wordmarkHTML('ZANTANA','sm')}</div>
@@ -2937,8 +2952,8 @@ function playerRender(){
         <button class="pill" id="exitBtn" style="background:rgba(255,51,85,.16);color:var(--red);border-color:rgba(255,51,85,.35);cursor:pointer">Exit</button>
       </div>
     </div>
-    <div class="center"><div class="stack fade-in">${body}</div></div>
-  `;
+    <div class="center"><div class="stack ${fadeClass(`${s.phase}|${s.round}|${s.voteIdx}`)}">${body}</div></div>
+  `)) return;
   attachPlayerHandlers();
   const exitB = document.getElementById('exitBtn');
   if(exitB) exitB.onclick = leaveGame;
