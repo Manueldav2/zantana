@@ -361,6 +361,130 @@
     .btn{width:100%}
     .btn.lg{padding:20px;font-size:18px}
   }
+
+  /* ============= CARDS GAME ============= */
+  .cards-host { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #1a3a2a 0%, #081a12 70%); z-index: 1; }
+  .cards-host .cards-table { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .cards-host .seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.3s; z-index: 4; }
+  .cards-host .seat.active .seat-name { background: linear-gradient(135deg, #ffcc00, #ff2e4a); color: #000; box-shadow: 0 0 30px rgba(255,200,0,0.6); transform: scale(1.08); }
+  .cards-host .seat-name { background: rgba(0,0,0,0.55); padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 800; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.12); transition: all 0.3s; white-space: nowrap; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .cards-host .seat-name .seat-color { width: 8px; height: 8px; border-radius: 100px; flex-shrink: 0; }
+  .cards-host .seat-name .seat-count { background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 100px; font-size: 11px; }
+  .cards-host .seat.active .seat-name .seat-count { background: rgba(0,0,0,0.2); }
+  .cards-host .seat-uno { color: #ffcc00; font-size: 11px; font-weight: 900; letter-spacing: 0.1em; animation: uno-pulse 1.2s infinite; }
+  @keyframes uno-pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .cards-host .seat-cards { display: flex; gap: 1px; }
+  .cards-host .seat-cards .mini-back { width: 22px; height: 32px; background: repeating-linear-gradient(45deg, #1a0030 0 6px, #0a0014 6px 12px); border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgba(255,200,0,0.3); }
+  .cards-host .seat-cards.attacked { animation: shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .cards-host .table-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 32px; align-items: center; z-index: 3; }
+  .cards-host .draw-pile, .cards-host .discard-pile { width: 110px; height: 158px; border-radius: 12px; position: relative; }
+  .cards-host .draw-pile .pile-back { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, #1a0030 0 10px, #0a0014 10px 20px); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 0 0 3px rgba(255,200,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .cards-host .draw-pile .pile-count { position: absolute; bottom: -10px; right: -10px; background: #fff; color: #000; border-radius: 100px; padding: 3px 10px; font-size: 12px; font-weight: 900; z-index: 10; }
+  .cards-host .discard-pile { box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .cards-host .penalty-bubble { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ff2e4a, #ffcc00); color: #000; font-weight: 900; font-size: 16px; padding: 6px 14px; border-radius: 100px; box-shadow: 0 0 20px rgba(255,46,74,0.6); animation: pulse-soft 1s infinite; white-space: nowrap; }
+  @keyframes pulse-soft { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.08)} }
+  .cards-host .direction-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 360px; height: 360px; pointer-events: none; z-index: 1; }
+  .cards-host .direction-ring svg { width: 100%; height: 100%; opacity: 0.18; animation: rot 30s linear infinite; }
+  .cards-host .direction-ring.reverse svg { animation-direction: reverse; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .cards-host .cards-feed { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 30; pointer-events: none; }
+  .cards-host .feed-toast { background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 10px 22px; border-radius: 100px; font-weight: 700; font-size: 15px; animation: feed-in 0.4s, feed-out 0.5s 2s forwards; }
+  .cards-host .feed-toast.big { font-size: 26px; padding: 14px 32px; background: linear-gradient(135deg, #ff2e4a, #ffcc00); color: #000; }
+  @keyframes feed-in { from{transform:translateY(20px) scale(.8); opacity:0} to{transform:translateY(0) scale(1); opacity:1} }
+  @keyframes feed-out { to{transform:translateY(-20px) scale(.8); opacity:0} }
+  .cards-host .room-pill { position: absolute; top: 16px; left: 16px; z-index: 5; background: rgba(0,0,0,0.55); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.12); border-radius: 100px; padding: 8px 14px; color: #fff; font-size: 12px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+  .cards-host .room-pill .smallcode { font-family: monospace; letter-spacing: 0.1em; color: #ffcc00; }
+  .cards-host .winner-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .cards-host .winner-overlay h2 { font-size: 64px; text-align: center; background: linear-gradient(135deg, #ffcc00, #ff2e4a); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 12px; }
+  .cz-card { width: 90px; height: 130px; border-radius: 10px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 0 0 3px rgba(255,255,255,0.1); background: #fff; flex-shrink: 0; }
+  .cz-card.lg { width: 110px; height: 158px; }
+  .cz-card.red { background: #ff2e4a; }
+  .cz-card.yellow { background: #ffcc00; }
+  .cz-card.green { background: #2ecc71; }
+  .cz-card.blue { background: #2e9bff; }
+  .cz-card.wild { background: linear-gradient(135deg, #ff2e4a 0%, #ffcc00 33%, #2ecc71 66%, #2e9bff 100%); background-size: 200% 200%; }
+  .cz-card.crazy { background: linear-gradient(135deg, #1a0030, #4a0030); }
+  .cz-card.crazy[data-ctype="d99"], .cz-card.crazy[data-ctype="d25"] { background: linear-gradient(135deg, #2a0000, #800000); }
+  .cz-card.crazy[data-ctype="mirror"] { background: linear-gradient(135deg, #1a3a4a, #4a7a8a); }
+  .cz-card.crazy[data-ctype="chaos"] { background: linear-gradient(135deg, #4a1a4a, #aa2aaa); }
+  .cz-card.crazy[data-ctype="steal"] { background: linear-gradient(135deg, #2a1a00, #6a4a1a); }
+  .cz-card.crazy[data-ctype="skipall"] { background: linear-gradient(135deg, #4a004a, #aa00aa); }
+  .cz-card.crazy[data-ctype="swap"] { background: linear-gradient(135deg, #001a4a, #2a4aaa); }
+  .cz-card.crazy[data-ctype="dumpcolor"] { background: linear-gradient(135deg, #003a1a, #2a7a4a); }
+  .cz-card.crazy[data-ctype="touchgrass"] { background: linear-gradient(135deg, #1a3a00, #4a7a1a); }
+  .cz-card.crazy[data-ctype="reset"] { background: linear-gradient(135deg, #003a3a, #2a7a7a); }
+  .cz-card.crazy[data-ctype="timestop"] { background: linear-gradient(135deg, #1a1a4a, #3a3aaa); }
+  .cz-card.crazy[data-ctype="fthisguy"] { background: linear-gradient(135deg, #4a0000, #aa1a1a); }
+  .cz-card.crazy[data-ctype="double"] { background: linear-gradient(135deg, #4a3a00, #aa8a1a); }
+  .cz-card.crazy[data-ctype="revd4"] { background: linear-gradient(135deg, #003a4a, #2a6a8a); }
+  .cz-card .cz-center { position: absolute; inset: 8px; background: rgba(255,255,255,0.95); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: #000; overflow: hidden; text-align: center; padding: 4px; }
+  .cz-card.wild .cz-center, .cz-card.crazy .cz-center { background: rgba(0,0,0,0.85); color: #fff; }
+  .cz-card .cz-num { font-size: 44px; line-height: 1; transform: skew(-5deg); }
+  .cz-card.lg .cz-num { font-size: 56px; }
+  .cz-card.red .cz-num { color: #ff2e4a; }
+  .cz-card.yellow .cz-num { color: #d4a800; }
+  .cz-card.green .cz-num { color: #2ecc71; }
+  .cz-card.blue .cz-num { color: #2e9bff; }
+  .cz-card .cz-symbol { font-size: 30px; font-weight: 900; }
+  .cz-card.lg .cz-symbol { font-size: 42px; }
+  .cz-card .cz-emoji { font-size: 32px; line-height: 1; }
+  .cz-card.lg .cz-emoji { font-size: 44px; }
+  .cz-card .cz-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 4px 0; line-height: 1.1; color: rgba(0,0,0,0.7); }
+  .cz-card.wild .cz-label, .cz-card.crazy .cz-label { color: rgba(255,255,255,0.95); text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  .cz-card .cz-corner { position: absolute; font-size: 11px; font-weight: 800; color: rgba(255,255,255,0.95); text-shadow: 1px 1px 0 rgba(0,0,0,0.4); z-index: 2; line-height: 1; }
+  .cz-card .cz-corner.tl { top: 6px; left: 8px; }
+  .cz-card .cz-corner.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
+  .cards-phone { padding: 70px 0 0; min-height: 100vh; display: flex; flex-direction: column; }
+  .cards-phone .phone-status { padding: 0 16px 12px; text-align: center; }
+  .cards-phone .phone-status .badge { display: inline-block; background: rgba(255,255,255,0.06); color: var(--ink-dim); padding: 8px 16px; border-radius: 100px; font-weight: 800; font-size: 13px; border: 1px solid var(--line); }
+  .cards-phone .phone-status .badge.you { background: linear-gradient(135deg, #ffcc00, #ff2e4a); color: #000; box-shadow: 0 0 30px rgba(255,200,0,0.4); animation: pulse-soft2 1.5s infinite; }
+  @keyframes pulse-soft2 { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .cards-phone .phone-top-card { display: flex; justify-content: center; gap: 18px; align-items: center; padding: 8px 16px 16px; }
+  .cards-phone .phone-top-card .top-info { color: var(--ink-dim); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.5; }
+  .cards-phone .phone-top-card .top-info .color-chip { display: inline-block; width: 12px; height: 12px; border-radius: 100px; vertical-align: middle; margin: 0 4px; }
+  .cards-phone .phone-actions { display: flex; gap: 8px; padding: 0 16px 12px; justify-content: center; flex-wrap: wrap; }
+  .cards-phone .phone-actions .pa-btn { padding: 12px 20px; border-radius: 100px; border: none; font-weight: 900; font-size: 14px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; min-height: 44px; }
+  .cards-phone .pa-btn.draw { background: var(--blue); color: #fff; }
+  .cards-phone .pa-btn.uno { background: linear-gradient(135deg, #ff2e4a, #ffcc00); color: #000; animation: pulse-soft2 1.2s infinite; }
+  .cards-phone .pa-btn.pass { background: var(--red); color: #fff; }
+  .cards-phone .pa-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cards-phone .phone-hand { flex: 1; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 16px 16px 24px; display: flex; gap: 6px; align-items: flex-start; }
+  .cards-phone .phone-hand::-webkit-scrollbar { display: none; }
+  .cards-phone .phone-hand .cz-card { cursor: pointer; transition: transform 0.15s; }
+  .cards-phone .phone-hand .cz-card.playable { box-shadow: 0 0 16px rgba(255,200,0,0.7), 0 4px 12px rgba(0,0,0,0.5); }
+  .cards-phone .phone-hand .cz-card.unplayable { opacity: 0.45; filter: grayscale(0.5); }
+  .cards-phone .phone-hand .cz-card:active { transform: translateY(-12px) scale(1.05); }
+  .cards-phone .phone-others { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 16px; justify-content: center; }
+  .cards-phone .phone-others .other-pill { background: rgba(255,255,255,0.05); border: 1px solid var(--line); padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 700; color: var(--ink-dim); display: flex; gap: 6px; align-items: center; }
+  .cards-phone .phone-others .other-pill.active { background: linear-gradient(135deg, #ffcc00, #ff2e4a); color: #000; border-color: transparent; }
+  .cards-phone .phone-others .other-pill .dot { width: 8px; height: 8px; border-radius: 100px; }
+  .cards-phone .phone-others .other-pill .ct { background: rgba(0,0,0,0.2); padding: 1px 6px; border-radius: 100px; font-size: 10px; }
+  .cards-phone .phone-others .other-pill.active .ct { background: rgba(0,0,0,0.18); }
+  .cz-picker { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: feed-in 0.2s; }
+  .cz-picker .panel { background: rgba(20,20,30,0.96); padding: 28px 24px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.1); text-align: center; max-width: 360px; width: 100%; }
+  .cz-picker h3 { margin-bottom: 18px; font-size: 19px; color: #fff; }
+  .cz-picker .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cz-picker .color-btn { height: 96px; border-radius: 16px; border: none; cursor: pointer; font-size: 14px; font-weight: 900; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.3); text-transform: uppercase; transition: transform 0.15s; }
+  .cz-picker .color-btn:active { transform: scale(0.95); }
+  .cz-picker .color-btn.red { background: #ff2e4a; }
+  .cz-picker .color-btn.yellow { background: #ffcc00; color: #000; text-shadow: none; }
+  .cz-picker .color-btn.green { background: #2ecc71; }
+  .cz-picker .color-btn.blue { background: #2e9bff; }
+  .cz-picker .targets { display: flex; flex-direction: column; gap: 10px; }
+  .cz-picker .target-btn { padding: 16px 20px; background: linear-gradient(135deg, #ff2e4a, #ffcc00); color: #000; border: none; border-radius: 12px; cursor: pointer; font-weight: 900; font-size: 15px; display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+  .cz-picker .cancel-btn { margin-top: 14px; background: transparent; color: var(--ink-dim); border: 1px solid var(--line); padding: 10px 20px; border-radius: 100px; cursor: pointer; font-weight: 700; font-size: 13px; }
+  @media (max-width: 540px) {
+    .cards-host .draw-pile, .cards-host .discard-pile { width: 76px; height: 110px; }
+    .cards-host .draw-pile .pile-back { font-size: 32px; }
+    .cz-card.lg { width: 76px; height: 110px; }
+    .cz-card.lg .cz-num { font-size: 38px; }
+    .cz-card.lg .cz-emoji { font-size: 30px; }
+    .cz-card.lg .cz-symbol { font-size: 28px; }
+    .cards-host .direction-ring { width: 240px; height: 240px; }
+    .cards-host .seat-cards .mini-back { width: 14px; height: 22px; }
+    .cards-host .seat-name { font-size: 11px; padding: 5px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -667,6 +791,71 @@ const WMLT_PROMPTS = [
   "Who's most likely to become a stripper for fun, not money?"
 ];
 
+// ----------------------------------------------------------------
+// IMPOSTER mode: pairs of similar words.
+// Everyone except the imposter sees pair[0]; the imposter sees pair[1].
+// The pair order is randomised per round so the imposter doesn't always
+// get the "second" word. Curated from popular Reddit / party-game lists.
+// ----------------------------------------------------------------
+const IMPOSTER_PAIRS = [
+  // Food
+  ["Pizza","Lasagna"],["Pancake","Waffle"],["Burger","Sandwich"],["Sushi","Sashimi"],
+  ["Taco","Burrito"],["Cupcake","Muffin"],["Donut","Bagel"],["Steak","Roast"],
+  ["Cookie","Biscuit"],["Apple","Pear"],["Lemon","Lime"],["Strawberry","Raspberry"],
+  ["Broccoli","Cauliflower"],["Carrot","Parsnip"],["Peanut","Almond"],["Cheese","Butter"],
+  ["Bacon","Sausage"],["Pasta","Noodles"],["Rice","Quinoa"],["Ice Cream","Frozen Yogurt"],
+  // Drinks
+  ["Coffee","Tea"],["Beer","Cider"],["Wine","Champagne"],["Whiskey","Rum"],
+  ["Vodka","Gin"],["Soda","Sparkling Water"],["Milkshake","Smoothie"],["Lemonade","Iced Tea"],
+  ["Espresso","Cappuccino"],["Hot Chocolate","Mocha"],
+  // Animals
+  ["Dog","Wolf"],["Cat","Tiger"],["Lion","Cheetah"],["Crocodile","Alligator"],
+  ["Dolphin","Shark"],["Frog","Toad"],["Rabbit","Hare"],["Mouse","Rat"],
+  ["Horse","Donkey"],["Cow","Buffalo"],["Eagle","Hawk"],["Crow","Raven"],
+  ["Butterfly","Moth"],["Octopus","Squid"],["Turtle","Tortoise"],["Penguin","Puffin"],
+  ["Camel","Llama"],["Goat","Sheep"],
+  // Sports & activities
+  ["Football","Rugby"],["Basketball","Netball"],["Tennis","Badminton"],
+  ["Swimming","Diving"],["Boxing","Wrestling"],["Skiing","Snowboarding"],
+  ["Surfing","Windsurfing"],["Yoga","Pilates"],["Chess","Checkers"],
+  ["Cycling","Skateboarding"],["Running","Jogging"],["Hiking","Camping"],
+  // Places
+  ["Beach","Pool"],["Library","Bookstore"],["Hospital","Clinic"],["School","University"],
+  ["Cinema","Theater"],["Hotel","Motel"],["Forest","Jungle"],["Desert","Tundra"],
+  ["Mountain","Hill"],["River","Stream"],["Castle","Palace"],["Church","Temple"],
+  ["Airport","Train Station"],["Park","Garden"],["Supermarket","Convenience Store"],
+  // Jobs
+  ["Doctor","Nurse"],["Teacher","Professor"],["Chef","Baker"],
+  ["Firefighter","Police Officer"],["Pilot","Flight Attendant"],["Lawyer","Judge"],
+  ["Painter","Sculptor"],["Singer","Rapper"],["Actor","Comedian"],
+  ["Plumber","Electrician"],["Farmer","Gardener"],["Scientist","Engineer"],
+  // Objects / household
+  ["Pen","Pencil"],["Sofa","Armchair"],["Phone","Tablet"],["Laptop","Desktop"],
+  ["Camera","Camcorder"],["Backpack","Suitcase"],["Umbrella","Raincoat"],
+  ["Glasses","Sunglasses"],["Watch","Bracelet"],["Hat","Beanie"],["Sneakers","Boots"],
+  ["Guitar","Ukulele"],["Piano","Keyboard"],["Drum","Tambourine"],["Knife","Scissors"],
+  // Movies / TV
+  ["Titanic","Avatar"],["Star Wars","Star Trek"],["Batman","Superman"],
+  ["Frozen","Tangled"],["Toy Story","Finding Nemo"],
+  ["Harry Potter","Lord of the Rings"],["The Office","Parks and Rec"],
+  ["Friends","Seinfeld"],["Breaking Bad","Better Call Saul"],
+  ["Squid Game","Alice in Borderland"],
+  // Tech / internet
+  ["Instagram","TikTok"],["YouTube","Twitch"],["Spotify","Apple Music"],
+  ["Netflix","Hulu"],["Google","Bing"],["iPhone","Android"],["Bitcoin","Ethereum"],
+  // Misc
+  ["Christmas","Thanksgiving"],["Halloween","Easter"],["Birthday","Wedding"],
+  ["Summer","Spring"],["Sunrise","Sunset"],["Ghost","Zombie"],["Vampire","Werewolf"],
+  ["Witch","Wizard"],["Robot","Android"],["Pirate","Viking"]
+];
+
+// One-word clue pool for bot imposter players — generic enough to fit most pairs
+const IMPOSTER_BOT_CLUES = [
+  "fun","big","small","fast","slow","loud","soft","old","new","hot",
+  "cold","sweet","cute","weird","wild","fancy","cheap","tasty","scary","cozy",
+  "shiny","loud","green","brown","quiet","famous","local","fluffy","crispy","classic"
+];
+
 // Character avatars (Quiplash-style blob faces)
 const AVATAR_VARIANTS = [
   { eyes:'<circle cx="38" cy="48" r="6" fill="#0a0e1a"/><circle cx="62" cy="48" r="6" fill="#0a0e1a"/>',
@@ -723,6 +912,10 @@ let viewState = null;
 let timerHandle = null;
 let lastFinalPid = null;
 let lastPlayerSig = '';
+let myHand = [];           // Cards mode: this player's private hand
+let czPicker = null;       // Cards mode: { stage:'color'|'target', card, color, targetId }
+// Expose minimal hooks for test/debugging
+window.zantanaDebug = { getHostState: () => hostState, getMe: () => me, getMyHand: () => myHand, getViewState: () => viewState };
 
 function loadMe(){
   let id = localStorage.getItem('zantana_id');
@@ -841,7 +1034,7 @@ function renderHost(){
   hostRender();
 }
 
-const SETTINGS_VERSION = 3;
+const SETTINGS_VERSION = 4;
 function loadSettings(){
   try {
     const raw = localStorage.getItem('zantana_settings');
@@ -856,6 +1049,9 @@ function loadSettings(){
           gameMode: s.gameMode || 'quiplash',
           wmltPerRound: s.wmltPerRound || 5,
           wmltPickSec: s.wmltPickSec || 25,
+          imposterClueSec: s.imposterClueSec || 20,
+          imposterVoteSec: s.imposterVoteSec || 25,
+          imposterGuessSec: s.imposterGuessSec || 30,
         };
       }
     }
@@ -864,6 +1060,7 @@ function loadSettings(){
     v:SETTINGS_VERSION,
     rounds: 3, answerSec: 60, voteSec: 25,
     gameMode: 'quiplash', wmltPerRound: 5, wmltPickSec: 25,
+    imposterClueSec: 20, imposterVoteSec: 25, imposterGuessSec: 30,
   };
 }
 function saveSettings(s){ localStorage.setItem('zantana_settings', JSON.stringify({...s, v:SETTINGS_VERSION})); }
@@ -924,6 +1121,70 @@ function ensureHostChannel(){
     p.picks[payload.voterId] = payload.targetId;
     broadcastState();
     if(allPicksIn(p)) advanceWMLTPick(true);
+  });
+  // ---------- Imposter mode commands ----------
+  channel.on('impClue', payload => {
+    if(hostState.gameMode !== 'imposter') return;
+    if(hostState.phase !== 'imp_clue') return;
+    const r = hostState.imp;
+    if(!r) return;
+    const currentId = r.clueOrder[r.clueIndex];
+    if(payload.pid !== currentId) return;
+    const txt = String(payload.text||'').trim().slice(0,40);
+    if(!txt) return;
+    const lower = txt.toLowerCase();
+    if(lower === r.crewWord.toLowerCase() || lower === r.imposterWord.toLowerCase()) return;
+    r.clues[currentId] = txt;
+    r.clueIndex++;
+    if(r.clueIndex >= r.clueOrder.length){
+      startImposterVote();
+    } else {
+      hostState.deadline = Date.now() + (hostState.settings.imposterClueSec * 1000);
+      broadcastState();
+      stopTimer();
+      startTimer(()=>advanceImposterClueTimeout());
+      scheduleImposterBotClue();
+    }
+  });
+  channel.on('impVote', payload => {
+    if(hostState.gameMode !== 'imposter') return;
+    if(hostState.phase !== 'imp_vote') return;
+    const r = hostState.imp;
+    if(!r) return;
+    if(!hostState.players[payload.voterId]) return;
+    if(!hostState.players[payload.targetId]) return;
+    if(payload.voterId === payload.targetId) return;
+    r.votes[payload.voterId] = payload.targetId;
+    broadcastState();
+    if(Object.keys(r.votes).length >= Object.keys(hostState.players).length){
+      advanceImposterVote(true);
+    }
+  });
+  channel.on('impGuess', payload => {
+    if(hostState.gameMode !== 'imposter') return;
+    if(hostState.phase !== 'imp_guess') return;
+    const r = hostState.imp;
+    if(!r) return;
+    if(payload.pid !== r.imposterId) return;
+    submitImposterGuess(String(payload.word||''));
+  });
+  channel.on('impReady', payload => {
+    if(hostState.gameMode !== 'imposter') return;
+    if(hostState.phase !== 'imp_reveal') return;
+    advanceImposterFromReveal();
+  });
+  // ---------- Cards mode commands ----------
+  channel.on('cardPlay', payload => {
+    if(hostState.gameMode !== 'cards' || hostState.phase !== 'cards_play') return;
+    czHandlePlay(payload.pid, payload.cardId, payload.color, payload.targetId);
+  });
+  channel.on('cardDraw', payload => {
+    if(hostState.gameMode !== 'cards' || hostState.phase !== 'cards_play') return;
+    czHandleDraw(payload.pid);
+  });
+  channel.on('cardUno', payload => {
+    if(hostState.gameMode !== 'cards' || hostState.phase !== 'cards_play') return;
+    czHandleUno(payload.pid);
   });
   channel.onConnect(()=>{
     channel.sub(`${TOPIC_PREFIX}/${roomCode}/cmd`);
@@ -1061,8 +1322,552 @@ function startWMLTRound(){
   startTimer(()=>advanceWMLTPick(false));
 }
 
+// ----------------------------------------------------------------
+// IMPOSTER mode game logic
+// State lives in hostState.imp = { crewWord, imposterWord, imposterId,
+//   clueOrder, clueIndex, clues, votes, guess, winner, pairKey }
+// Phases: imp_reveal → imp_clue → imp_vote → imp_guess? → imp_result
+// Each round, we pick a fresh pair (avoiding ones used this match),
+// pick a random imposter, randomise clue order. Then we shuttle through
+// the phases driven by either the timer or all-in detection.
+// ----------------------------------------------------------------
+function pickImposterPair(){
+  const used = hostState.imposterUsedPairs = hostState.imposterUsedPairs || new Set();
+  if(used.size >= IMPOSTER_PAIRS.length) used.clear();
+  let pair;
+  do {
+    pair = IMPOSTER_PAIRS[Math.floor(Math.random()*IMPOSTER_PAIRS.length)];
+  } while(used.has(pair.join('|')));
+  used.add(pair.join('|'));
+  // Randomise which side of the pair is "crew" so the imposter can't predict
+  return Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
+}
+
+// =============== CARDS ENGINE (multiplayer Crazy 8s × Uno) ===============
+const CARDS_COLORS = ['red','yellow','green','blue'];
+let _czId = 0;
+function czCard(color, type, value, label, emoji){ return { id: _czId++, color, type, value, label, emoji }; }
+function buildCardsDeck(){
+  _czId = 0;
+  const d = [];
+  for(const col of CARDS_COLORS){
+    d.push(czCard(col,'num',0,'0'));
+    for(let n=1;n<=9;n++){ d.push(czCard(col,'num',n,String(n))); d.push(czCard(col,'num',n,String(n))); }
+    d.push(czCard(col,'skip',null,'SKIP','⊘')); d.push(czCard(col,'skip',null,'SKIP','⊘'));
+    d.push(czCard(col,'rev',null,'REV','⇄')); d.push(czCard(col,'rev',null,'REV','⇄'));
+    d.push(czCard(col,'d2',null,'+2','+2')); d.push(czCard(col,'d2',null,'+2','+2'));
+  }
+  for(let i=0;i<4;i++){ d.push(czCard('wild','wild',null,'WILD','★')); d.push(czCard('wild','wd4',null,'+4','+4')); }
+  d.push(czCard('crazy','skipall',null,'SKIP ALL','⊝')); d.push(czCard('crazy','skipall',null,'SKIP ALL','⊝'));
+  d.push(czCard('crazy','touchgrass',null,'TOUCH GRASS','🌱'));
+  d.push(czCard('crazy','mirror',null,'MIRROR','🪞')); d.push(czCard('crazy','mirror',null,'MIRROR','🪞'));
+  d.push(czCard('crazy','steal',null,'STEAL','🦝')); d.push(czCard('crazy','steal',null,'STEAL','🦝'));
+  d.push(czCard('crazy','swap',null,'SWAP','🔄')); d.push(czCard('crazy','swap',null,'SWAP','🔄'));
+  d.push(czCard('crazy','dumpcolor',null,'DUMP COLOR','🗑️'));
+  d.push(czCard('crazy','d25',null,'+25','💀'));
+  d.push(czCard('crazy','d99',null,'+99','☠️'));
+  d.push(czCard('crazy','double',null,'DOUBLE','✌️')); d.push(czCard('crazy','double',null,'DOUBLE','✌️'));
+  d.push(czCard('crazy','reset',null,'RESET','↻'));
+  d.push(czCard('crazy','chaos',null,'CHAOS','🌀'));
+  d.push(czCard('crazy','timestop',null,'TIME STOP','⏱'));
+  d.push(czCard('crazy','fthisguy',null,'F GUY','🖕')); d.push(czCard('crazy','fthisguy',null,'F GUY','🖕'));
+  d.push(czCard('crazy','revd4',null,'REV+4','⇄+4'));
+  return d;
+}
+function shuffleCards(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function startCardsGame(){
+  const playerIds = Object.keys(hostState.players);
+  if(playerIds.length < 2) return;
+  const deck = shuffleCards(buildCardsDeck());
+  const hands = {};
+  for(const pid of playerIds){
+    hands[pid] = [];
+    for(let i=0;i<7;i++) hands[pid].push(deck.pop());
+  }
+  // First card: numeric, no special
+  let first = null;
+  const stash = [];
+  while(deck.length){
+    const c = deck.pop();
+    if(c.type==='num' && c.value!==0 && c.value!==7 && c.value!==8){ first = c; break; }
+    stash.push(c);
+  }
+  if(!first) first = stash.pop();
+  while(stash.length) deck.push(stash.pop());
+  shuffleCards(deck);
+  hostState.phase = 'cards_play';
+  hostState.cards = {
+    deck, discard: [first],
+    hands,
+    turn: 0,
+    playerOrder: playerIds,
+    direction: 1,
+    activeColor: first.color,
+    drawPenalty: 0,
+    drawType: null,
+    lastAttacker: null,
+    saidUno: {},
+    feed: [{ msg: "Game on! 🎴", kind: 'big', t: Date.now(), id: 'init' }],
+    winner: null,
+  };
+  broadcastCardsState();
+}
+
+function broadcastCardsState(){
+  if(!channel) return;
+  const c = hostState.cards;
+  if(!c){ broadcastState(); return; }
+  const handCounts = {};
+  for(const pid of c.playerOrder) handCounts[pid] = (c.hands[pid]||[]).length;
+  // Public: strip hands and deck
+  const publicCards = {
+    turn: c.turn, playerOrder: c.playerOrder, direction: c.direction,
+    activeColor: c.activeColor, drawPenalty: c.drawPenalty, drawType: c.drawType,
+    discardTop: c.discard[c.discard.length-1],
+    drawCount: c.deck.length,
+    handCounts, saidUno: c.saidUno,
+    feed: c.feed.slice(-6),
+    winner: c.winner,
+  };
+  const cleanState = { ...hostState, cards: publicCards };
+  delete cleanState.cards.hands;
+  delete cleanState.cards.deck;
+  delete cleanState.cards.discard;
+  viewState = JSON.parse(JSON.stringify(cleanState));
+  channel.pub(`${TOPIC_PREFIX}/${roomCode}/state`, 'state', { s: viewState, t: Date.now() }, { retain: true });
+  for(const pid of c.playerOrder){
+    channel.pub(`${TOPIC_PREFIX}/${roomCode}/hand/${pid}`, 'hand', { hand: c.hands[pid]||[], t: Date.now() }, { retain: true });
+  }
+  hostRender();
+}
+
+function czTopCard(){ return hostState.cards.discard[hostState.cards.discard.length-1]; }
+function czIsPlayable(card){
+  const c = hostState.cards;
+  if(c.drawPenalty > 0){
+    if(c.drawType==='d2') return ['d2','wd4','mirror'].includes(card.type);
+    if(c.drawType==='d4') return ['wd4','mirror','revd4'].includes(card.type);
+    if(c.drawType==='d25' || c.drawType==='d99') return card.type==='mirror';
+    return false;
+  }
+  if(card.color==='wild' || card.color==='crazy') return true;
+  if(card.type==='num' && card.value===8) return true;
+  if(card.color===c.activeColor) return true;
+  const top = czTopCard();
+  if(card.type==='num' && top.type==='num' && card.value===top.value) return true;
+  if(card.type!=='num' && card.type===top.type) return true;
+  return false;
+}
+function czNeedsColor(card){
+  return card.type==='wild' || card.type==='wd4' || card.type==='dumpcolor' ||
+    (card.type==='num' && card.value===8) ||
+    (card.type==='mirror' && hostState.cards.drawPenalty===0) ||
+    ['d25','d99','fthisguy','steal','swap','skipall','touchgrass','reset','chaos','timestop','double','revd4'].includes(card.type);
+}
+function czNeedsTarget(card){
+  return ['steal','swap','fthisguy','d25','d99'].includes(card.type) ||
+    (card.type==='num' && card.value===7);
+}
+function czAdvanceTurn(){
+  const c = hostState.cards;
+  c.turn = (c.turn + c.direction + c.playerOrder.length) % c.playerOrder.length;
+}
+function czDrawCards(pid, n){
+  const c = hostState.cards;
+  for(let i=0;i<n;i++){
+    if(c.deck.length===0) czReshuffle();
+    if(c.deck.length===0) break;
+    c.hands[pid].push(c.deck.pop());
+  }
+  if(c.hands[pid].length > 1) c.saidUno[pid] = false;
+}
+function czReshuffle(){
+  const c = hostState.cards;
+  if(c.discard.length <= 1) return;
+  const top = c.discard.pop();
+  c.deck = shuffleCards([...c.discard]);
+  c.discard = [top];
+  czFeed("Reshuffled deck 🔀");
+}
+function czFeed(msg, kind){
+  hostState.cards.feed.push({ msg, kind: kind||'', t: Date.now(), id: Math.random().toString(36).slice(2,10) });
+  if(hostState.cards.feed.length > 10) hostState.cards.feed.shift();
+}
+function czPlayerName(pid){ return hostState.players[pid]?.name || '???'; }
+function czRotateHands(dir){
+  const c = hostState.cards;
+  const order = c.playerOrder;
+  const N = order.length;
+  if(N < 2) return;
+  if(dir === 1){
+    const last = c.hands[order[N-1]];
+    for(let i=N-1;i>0;i--) c.hands[order[i]] = c.hands[order[i-1]];
+    c.hands[order[0]] = last;
+  } else {
+    const first = c.hands[order[0]];
+    for(let i=0;i<N-1;i++) c.hands[order[i]] = c.hands[order[i+1]];
+    c.hands[order[N-1]] = first;
+  }
+}
+function czCheckWinner(pid){
+  if(hostState.cards.hands[pid].length === 0){
+    hostState.cards.winner = pid;
+    czFeed(`${czPlayerName(pid)} WINS! 🏆`, 'big');
+    if(hostState.players[pid]) hostState.players[pid].score = (hostState.players[pid].score||0) + 1000;
+    fireBigConfetti();
+    return true;
+  }
+  return false;
+}
+function czApplyEffect(pid, card, chosenColor, targetId){
+  const c = hostState.cards;
+  const order = c.playerOrder;
+  const N = order.length;
+  const myIdx = order.indexOf(pid);
+  const nextIdx = (myIdx + c.direction + N) % N;
+  const nextId = order[nextIdx];
+  switch(card.type){
+    case 'num':
+      if(card.value === 0){
+        if(card.color === 'red'){ czDrawCards(pid, 10); czFeed(`${czPlayerName(pid)} got RED ZERO OF DEATH! +10 💀`, 'big'); }
+        else { czRotateHands(c.direction); czFeed(`0 — All hands rotate! 🔄`); }
+        czAdvanceTurn();
+      } else if(card.value === 7){
+        if(targetId && c.hands[targetId]){
+          const tmp = c.hands[pid]; c.hands[pid] = c.hands[targetId]; c.hands[targetId] = tmp;
+          czFeed(`${czPlayerName(pid)} swapped hands with ${czPlayerName(targetId)} 🔄`);
+        }
+        czAdvanceTurn();
+      } else { czAdvanceTurn(); }
+      break;
+    case 'skip': czFeed(`${czPlayerName(nextId)} skipped ⊘`); czAdvanceTurn(); czAdvanceTurn(); break;
+    case 'rev':
+      c.direction *= -1;
+      if(N===2){ czAdvanceTurn(); czAdvanceTurn(); } else czAdvanceTurn();
+      czFeed("Reversed ⇄"); break;
+    case 'd2': c.drawPenalty += 2; c.drawType = 'd2'; c.lastAttacker = pid; czFeed(`+2 stacked → ${c.drawPenalty}`); czAdvanceTurn(); break;
+    case 'wild': czFeed(`Color → ${(chosenColor||'').toUpperCase()}`); czAdvanceTurn(); break;
+    case 'wd4': c.drawPenalty += 4; c.drawType = 'd4'; c.lastAttacker = pid; czFeed(`+4! Color → ${(chosenColor||'').toUpperCase()}`); czAdvanceTurn(); break;
+    case 'skipall': czFeed(`${czPlayerName(pid)} SKIPPED EVERYONE 💥`, 'big'); break;
+    case 'touchgrass': czFeed(`${czPlayerName(pid)} touched grass 🌱`); czAdvanceTurn(); czAdvanceTurn(); break;
+    case 'mirror':
+      if(c.drawPenalty > 0 && c.lastAttacker && c.lastAttacker !== pid){
+        const atk = c.lastAttacker, amt = c.drawPenalty;
+        czDrawCards(atk, amt);
+        czFeed(`MIRROR! ${czPlayerName(atk)} draws ${amt} 🪞`);
+        c.drawPenalty = 0; c.drawType = null; c.lastAttacker = null;
+      } else { czFeed(`Mirror played 🪞`); }
+      czAdvanceTurn(); break;
+    case 'steal':
+      if(targetId && c.hands[targetId] && c.hands[targetId].length > 0){
+        const idx = Math.floor(Math.random() * c.hands[targetId].length);
+        const stolen = c.hands[targetId].splice(idx, 1)[0];
+        c.hands[pid].push(stolen);
+        czFeed(`${czPlayerName(pid)} stole from ${czPlayerName(targetId)} 🦝`);
+      }
+      czAdvanceTurn(); break;
+    case 'swap':
+      if(targetId && c.hands[targetId]){
+        const tmp = c.hands[pid]; c.hands[pid] = c.hands[targetId]; c.hands[targetId] = tmp;
+        czFeed(`${czPlayerName(pid)} swapped hands with ${czPlayerName(targetId)} 🔄`);
+      }
+      czAdvanceTurn(); break;
+    case 'dumpcolor': {
+      const before = c.hands[pid].length;
+      c.hands[pid] = c.hands[pid].filter(x => x.color !== chosenColor);
+      const dumped = before - c.hands[pid].length;
+      czFeed(`${czPlayerName(pid)} dumped ${dumped} ${chosenColor} cards 🗑️`);
+      czAdvanceTurn(); break;
+    }
+    case 'd25':
+      czDrawCards(targetId, 25);
+      czFeed(`${czPlayerName(targetId)} drew 25!! 💀💀`, 'big');
+      czAdvanceTurn(); break;
+    case 'd99':
+      czDrawCards(targetId, 99);
+      czFeed(`${czPlayerName(targetId)} drew NINETY NINE ☠️`, 'big');
+      czAdvanceTurn(); break;
+    case 'double':
+      czFeed(`${czPlayerName(pid)} got DOUBLE TROUBLE ✌️`); break; // turn stays
+    case 'reset':
+      for(const opid of c.playerOrder){
+        while(c.hands[opid].length < 7){
+          if(c.deck.length===0) czReshuffle();
+          if(c.deck.length===0) break;
+          c.hands[opid].push(c.deck.pop());
+        }
+      }
+      czFeed("RESET — everyone back to 7 ↻", 'big');
+      czAdvanceTurn(); break;
+    case 'chaos':
+      czRotateHands(1);
+      czFeed("CHAOS — hands rotate clockwise 🌀", 'big');
+      czAdvanceTurn(); break;
+    case 'timestop':
+      czFeed("TIME STOP ⏱ — opponents skip 2", 'big');
+      for(let i=0;i<N;i++) czAdvanceTurn();
+      break;
+    case 'fthisguy':
+      czDrawCards(targetId, 5);
+      czFeed(`${czPlayerName(pid)} F***ed ${czPlayerName(targetId)}! +5 🖕`);
+      czAdvanceTurn(); break;
+    case 'revd4': {
+      c.direction *= -1;
+      const victim = c.lastAttacker || nextId;
+      czDrawCards(victim, 4);
+      czFeed(`REV+4 → ${czPlayerName(victim)} draws 4 ⇄`);
+      czAdvanceTurn(); break;
+    }
+    default: czAdvanceTurn();
+  }
+}
+function czHandlePlay(pid, cardId, chosenColor, targetId){
+  const c = hostState.cards;
+  if(!c || c.winner) return;
+  if(c.playerOrder[c.turn] !== pid) return;
+  const handIdx = (c.hands[pid]||[]).findIndex(x => x.id === cardId);
+  if(handIdx < 0) return;
+  const card = c.hands[pid][handIdx];
+  if(!czIsPlayable(card)) return;
+  if(czNeedsColor(card) && !chosenColor) return;
+  if(czNeedsTarget(card) && (!targetId || targetId === pid || !c.hands[targetId])) return;
+  c.hands[pid].splice(handIdx, 1);
+  c.discard.push(card);
+  if(chosenColor) c.activeColor = chosenColor;
+  else if(CARDS_COLORS.includes(card.color)) c.activeColor = card.color;
+  if(c.hands[pid].length > 1) c.saidUno[pid] = false;
+  if(czCheckWinner(pid)){ broadcastCardsState(); return; }
+  if(c.hands[pid].length === 1 && !c.saidUno[pid]){
+    czFeed(`${czPlayerName(pid)} forgot UNO! +2 🤡`);
+    czDrawCards(pid, 2);
+  }
+  czApplyEffect(pid, card, chosenColor, targetId);
+  broadcastCardsState();
+}
+function czHandleDraw(pid){
+  const c = hostState.cards;
+  if(!c || c.winner) return;
+  if(c.playerOrder[c.turn] !== pid) return;
+  if(c.drawPenalty > 0){
+    czDrawCards(pid, c.drawPenalty);
+    czFeed(`${czPlayerName(pid)} drew ${c.drawPenalty} 😩`);
+    c.drawPenalty = 0; c.drawType = null; c.lastAttacker = null;
+    czAdvanceTurn();
+  } else {
+    czDrawCards(pid, 1);
+    czFeed(`${czPlayerName(pid)} drew a card 🎴`);
+    czAdvanceTurn();
+  }
+  broadcastCardsState();
+}
+function czHandleUno(pid){
+  if(!hostState.cards) return;
+  hostState.cards.saidUno[pid] = true;
+  czFeed(`${czPlayerName(pid)}: UNO! 🗣️`);
+  broadcastCardsState();
+}
+
+function startImposterRound(){
+  const playerIds = Object.keys(hostState.players);
+  const [crewWord, imposterWord] = pickImposterPair();
+  const imposterId = playerIds[Math.floor(Math.random()*playerIds.length)];
+  const clueOrder = [...playerIds].sort(()=>Math.random()-0.5);
+  hostState.imp = {
+    crewWord, imposterWord, imposterId,
+    clueOrder, clueIndex: 0,
+    clues: {}, votes: {},
+    guess: null, winner: null, accusedId: null,
+  };
+  hostState.phase = 'imp_reveal';
+  // Players see their word for 8s; host can shortcut via impReady
+  hostState.deadline = Date.now() + 8000;
+  broadcastState();
+  startTimer(()=>advanceImposterFromReveal());
+}
+
+function advanceImposterFromReveal(){
+  stopTimer();
+  if(hostState.phase !== 'imp_reveal') return;
+  hostState.phase = 'imp_clue';
+  hostState.deadline = Date.now() + (hostState.settings.imposterClueSec * 1000);
+  broadcastState();
+  startTimer(()=>advanceImposterClueTimeout());
+  scheduleImposterBotClue();
+}
+
+function advanceImposterClueTimeout(){
+  // Current player ran out of time — submit an empty placeholder for them
+  const r = hostState.imp;
+  if(!r || hostState.phase !== 'imp_clue') return;
+  const currentId = r.clueOrder[r.clueIndex];
+  if(!r.clues[currentId]) r.clues[currentId] = '(no clue)';
+  r.clueIndex++;
+  if(r.clueIndex >= r.clueOrder.length){
+    startImposterVote();
+  } else {
+    hostState.deadline = Date.now() + (hostState.settings.imposterClueSec * 1000);
+    broadcastState();
+    stopTimer();
+    startTimer(()=>advanceImposterClueTimeout());
+    scheduleImposterBotClue();
+  }
+}
+
+function scheduleImposterBotClue(){
+  const r = hostState.imp;
+  if(!r) return;
+  const currentId = r.clueOrder[r.clueIndex];
+  const player = hostState.players[currentId];
+  if(!player?.isBot) return;
+  const delay = 1500 + Math.random()*4500;
+  const targetIdx = r.clueIndex;
+  setTimeout(()=>{
+    if(hostState.phase !== 'imp_clue') return;
+    const cur = hostState.imp;
+    if(!cur || cur.clueIndex !== targetIdx) return;
+    if(cur.clues[currentId]) return;
+    // Bot picks a generic clue that won't collide with the word
+    const myWord = (currentId === cur.imposterId) ? cur.imposterWord : cur.crewWord;
+    let clue;
+    let attempts = 0;
+    do {
+      clue = IMPOSTER_BOT_CLUES[Math.floor(Math.random()*IMPOSTER_BOT_CLUES.length)];
+      attempts++;
+    } while(clue.toLowerCase() === myWord.toLowerCase() && attempts < 5);
+    cur.clues[currentId] = clue;
+    cur.clueIndex++;
+    if(cur.clueIndex >= cur.clueOrder.length){
+      startImposterVote();
+    } else {
+      hostState.deadline = Date.now() + (hostState.settings.imposterClueSec * 1000);
+      broadcastState();
+      stopTimer();
+      startTimer(()=>advanceImposterClueTimeout());
+      scheduleImposterBotClue();
+    }
+  }, delay);
+}
+
+function startImposterVote(){
+  stopTimer();
+  hostState.phase = 'imp_vote';
+  hostState.deadline = Date.now() + (hostState.settings.imposterVoteSec * 1000);
+  broadcastState();
+  startTimer(()=>advanceImposterVote(false));
+  scheduleImposterBotVotes();
+}
+
+function scheduleImposterBotVotes(){
+  const r = hostState.imp;
+  if(!r) return;
+  for(const botId of Object.keys(hostState.players)){
+    if(!hostState.players[botId]?.isBot) continue;
+    if(r.votes[botId]) continue;
+    const delay = 1500 + Math.random()*4500;
+    setTimeout(()=>{
+      if(hostState.phase !== 'imp_vote') return;
+      const cur = hostState.imp;
+      if(!cur || cur.votes[botId]) return;
+      const candidates = Object.keys(hostState.players).filter(id=>id!==botId);
+      const target = candidates[Math.floor(Math.random()*candidates.length)];
+      cur.votes[botId] = target;
+      broadcastState();
+      if(Object.keys(cur.votes).length >= Object.keys(hostState.players).length){
+        advanceImposterVote(true);
+      }
+    }, delay);
+  }
+}
+
+function advanceImposterVote(everyoneVoted){
+  stopTimer();
+  if(hostState.phase !== 'imp_vote') return;
+  const r = hostState.imp;
+  if(!r) return;
+  // Fill missing votes with random picks so we never deadlock
+  for(const pid of Object.keys(hostState.players)){
+    if(!r.votes[pid]){
+      const candidates = Object.keys(hostState.players).filter(id=>id!==pid);
+      r.votes[pid] = candidates[Math.floor(Math.random()*candidates.length)];
+    }
+  }
+  // Tally
+  const tally = {};
+  for(const t of Object.values(r.votes)) tally[t] = (tally[t]||0) + 1;
+  r.tally = tally;
+  let max = 0, leaders = [];
+  for(const [id, n] of Object.entries(tally)){
+    if(n > max){ max = n; leaders = [id]; }
+    else if(n === max) leaders.push(id);
+  }
+  r.accusedId = leaders.length === 1 ? leaders[0] : null;
+  // Tie or wrong accusation → imposter wins outright, skip guess
+  if(r.accusedId !== r.imposterId){
+    r.winner = 'imposter';
+    awardImposterPoints();
+    showImposterResult();
+    return;
+  }
+  // Imposter caught — they get one chance to guess the crew word
+  hostState.phase = 'imp_guess';
+  hostState.deadline = Date.now() + (hostState.settings.imposterGuessSec * 1000);
+  broadcastState();
+  startTimer(()=>submitImposterGuess(''));
+  scheduleImposterBotGuess();
+}
+
+function scheduleImposterBotGuess(){
+  const r = hostState.imp;
+  if(!r) return;
+  if(!hostState.players[r.imposterId]?.isBot) return;
+  const delay = 2000 + Math.random()*4000;
+  setTimeout(()=>{
+    if(hostState.phase !== 'imp_guess') return;
+    // Bot doesn't really know — random word from the pair pool
+    const allWords = IMPOSTER_PAIRS.flat();
+    const guess = allWords[Math.floor(Math.random()*allWords.length)];
+    submitImposterGuess(guess);
+  }, delay);
+}
+
+function submitImposterGuess(word){
+  stopTimer();
+  if(hostState.phase !== 'imp_guess') return;
+  const r = hostState.imp;
+  if(!r) return;
+  const guess = String(word||'').trim();
+  const correct = guess.toLowerCase() === r.crewWord.toLowerCase();
+  r.guess = { word: guess, correct };
+  r.winner = correct ? 'imposter' : 'crew';
+  awardImposterPoints();
+  showImposterResult();
+}
+
+function awardImposterPoints(){
+  const r = hostState.imp;
+  if(!r) return;
+  for(const pid of Object.keys(hostState.players)){
+    if(r.winner === 'imposter'){
+      if(pid === r.imposterId) hostState.players[pid].score += 3000;
+    } else if(r.winner === 'crew'){
+      if(pid !== r.imposterId) hostState.players[pid].score += 1500;
+    }
+  }
+}
+
+function showImposterResult(){
+  stopTimer();
+  hostState.phase = 'imp_result';
+  hostState.deadline = Date.now() + 7000;
+  broadcastState();
+  if(role === 'host') fireConfetti({ particleCount: 90, origin: { y: .4 } });
+  startTimer(()=>endRound());
+}
+
 function startGame(){
-  if(Object.keys(hostState.players).length<3){ toast('Need at least 3 players'); return; }
+  const minPlayers = hostState.settings.gameMode === 'cards' ? 2 : 3;
+  if(Object.keys(hostState.players).length < minPlayers){ toast(`Need at least ${minPlayers} players`); return; }
   hostState.round = 1;
   hostState.gameMode = hostState.settings.gameMode;
   startRound();
@@ -1128,7 +1933,8 @@ function maybeDevAutoStart(){
   if(!route.dev) return;
   if(hostState.phase !== 'lobby') return;
   if(hostState.autoStartScheduled) return;
-  if(Object.keys(hostState.players).length < 3) return;
+  const minPlayers = hostState.gameMode === 'cards' ? 2 : 3;
+  if(Object.keys(hostState.players).length < minPlayers) return;
   hostState.autoStartScheduled = true;
   hostState.autoStartAt = Date.now() + 2500;
   broadcastState();
@@ -1189,6 +1995,8 @@ function scheduleBotVotes(){
 
 function startRound(){
   if(hostState.gameMode === 'wmlt'){ startWMLTRound(); return; }
+  if(hostState.gameMode === 'imposter'){ startImposterRound(); return; }
+  if(hostState.gameMode === 'cards'){ startCardsGame(); return; }
   hostState.phase = 'answering';
   hostState.prompts = pairPrompts();
   hostState.voteIdx = 0;
@@ -1307,8 +2115,14 @@ function stopTimer(){
 // ---------------- Host UI ----------------
 function hostRender(){
   const s = hostState;
+  // Cards mode takes over the screen
+  if(s.phase === 'cards_play'){
+    app.innerHTML = renderHostCards();
+    attachHostCardsHandlers();
+    return;
+  }
   const left = Math.max(0, Math.ceil((s.deadline - Date.now())/1000));
-  const showTimer = ['answering','voting'].includes(s.phase);
+  const showTimer = ['answering','voting','imp_clue','imp_vote','imp_guess','imp_reveal'].includes(s.phase);
   const megaTimer = showTimer && left<=3 && left>0 ? `<div class="timer-mega">${left}</div>` : '';
 
   let body = '';
@@ -1320,6 +2134,11 @@ function hostRender(){
       ? renderHostWMLT(s.phase==='reveal')
       : renderHostVoting(s.phase==='reveal');
   }
+  else if(s.phase==='imp_reveal') body = renderHostImposterReveal();
+  else if(s.phase==='imp_clue') body = renderHostImposterClue();
+  else if(s.phase==='imp_vote') body = renderHostImposterVote();
+  else if(s.phase==='imp_guess') body = renderHostImposterGuess();
+  else if(s.phase==='imp_result') body = renderHostImposterResult();
   else if(s.phase==='scores') body = renderHostScores();
   else if(s.phase==='final') body = renderHostFinal();
 
@@ -1340,7 +2159,8 @@ function hostRender(){
 
   if(s.phase==='lobby'){
     const btn = document.getElementById('startBtn');
-    if(btn){ btn.disabled = Object.keys(s.players).length < 3; btn.onclick = startGame; }
+    const minPlayers = s.gameMode === 'cards' ? 2 : 3;
+    if(btn){ btn.disabled = Object.keys(s.players).length < minPlayers; btn.onclick = startGame; }
     const botB = document.getElementById('botBtn');
     if(botB) botB.onclick = addBot;
     const cpy = document.getElementById('copyBtn');
@@ -1456,14 +2276,22 @@ function renderHostLobby(){
 
         <div style="height:var(--s3)"></div>
         <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px;text-align:center;letter-spacing:.1em;text-transform:uppercase">Game mode</div>
-        <div class="row" data-setting="gameMode" style="gap:8px">
-          <button class="btn alt ${st.gameMode==='quiplash'?'active':''}" data-val="quiplash" style="flex:1;min-height:0;padding:14px;font-size:14px;text-align:left">
+        <div class="row" data-setting="gameMode" style="gap:8px;flex-wrap:wrap">
+          <button class="btn alt ${st.gameMode==='quiplash'?'active':''}" data-val="quiplash" style="flex:1 1 30%;min-width:160px;min-height:0;padding:14px;font-size:14px;text-align:left">
             <div style="font-weight:900;font-size:15px">Quiplash</div>
             <div style="font-size:11px;font-weight:600;opacity:.75;margin-top:2px">Type the funniest answer</div>
           </button>
-          <button class="btn alt ${st.gameMode==='wmlt'?'active':''}" data-val="wmlt" style="flex:1;min-height:0;padding:14px;font-size:14px;text-align:left">
+          <button class="btn alt ${st.gameMode==='wmlt'?'active':''}" data-val="wmlt" style="flex:1 1 30%;min-width:160px;min-height:0;padding:14px;font-size:14px;text-align:left">
             <div style="font-weight:900;font-size:15px">Most Likely To <span style="color:var(--red);font-size:10px;letter-spacing:.1em">NSFW</span></div>
             <div style="font-size:11px;font-weight:600;opacity:.75;margin-top:2px">Vote on who fits the prompt</div>
+          </button>
+          <button class="btn alt ${st.gameMode==='cards'?'active':''}" data-val="cards" style="flex:1 1 30%;min-width:160px;min-height:0;padding:14px;font-size:14px;text-align:left;${st.gameMode==='cards'?'background:linear-gradient(135deg,#3a0030,#1a0030);border-color:rgba(255,200,0,.5)':''}">
+            <div style="font-weight:900;font-size:15px;${st.gameMode==='cards'?'background:linear-gradient(135deg,#ff2e4a,#ffcc00);-webkit-background-clip:text;background-clip:text;color:transparent':''}">Crazy Cards 💀</div>
+            <div style="font-size:11px;font-weight:600;opacity:.75;margin-top:2px">Crazy 8s × Uno × chaos</div>
+          </button>
+          <button class="btn alt ${st.gameMode==='imposter'?'active':''}" data-val="imposter" style="flex:1 1 30%;min-width:160px;min-height:0;padding:14px;font-size:14px;text-align:left">
+            <div style="font-weight:900;font-size:15px">🕵️ Imposter</div>
+            <div style="font-size:11px;font-weight:600;opacity:.75;margin-top:2px">One player gets a different word. Sniff them out.</div>
           </button>
         </div>
 
@@ -1484,7 +2312,7 @@ function renderHostLobby(){
           <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Time to vote</div>
           <div class="row" data-setting="voteSec" style="gap:6px">
             ${[20,30,45,60].map(n=>`<button class="btn alt ${st.voteSec===n?'active':''}" data-val="${n}" style="flex:1;min-height:0;padding:10px;font-size:14px">${n}s</button>`).join('')}
-          </div>` : `
+          </div>` : st.gameMode==='wmlt' ? `
           <div style="height:var(--s4)"></div>
           <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Prompts per round</div>
           <div class="row" data-setting="wmltPerRound" style="gap:6px">
@@ -1494,10 +2322,25 @@ function renderHostLobby(){
           <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Time to pick</div>
           <div class="row" data-setting="wmltPickSec" style="gap:6px">
             ${[15,20,30,45].map(n=>`<button class="btn alt ${st.wmltPickSec===n?'active':''}" data-val="${n}" style="flex:1;min-height:0;padding:10px;font-size:14px">${n}s</button>`).join('')}
-          </div>`}
+          </div>` : st.gameMode==='imposter' ? `
+          <div style="height:var(--s4)"></div>
+          <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Time per clue</div>
+          <div class="row" data-setting="imposterClueSec" style="gap:6px">
+            ${[15,20,30,45].map(n=>`<button class="btn alt ${st.imposterClueSec===n?'active':''}" data-val="${n}" style="flex:1;min-height:0;padding:10px;font-size:14px">${n}s</button>`).join('')}
+          </div>
+          <div style="height:var(--s4)"></div>
+          <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Time to vote</div>
+          <div class="row" data-setting="imposterVoteSec" style="gap:6px">
+            ${[15,20,30,45].map(n=>`<button class="btn alt ${st.imposterVoteSec===n?'active':''}" data-val="${n}" style="flex:1;min-height:0;padding:10px;font-size:14px">${n}s</button>`).join('')}
+          </div>
+          <div style="height:var(--s4)"></div>
+          <div style="font-size:13px;font-weight:800;color:var(--ink-dim);margin-bottom:6px">Time to guess (if caught)</div>
+          <div class="row" data-setting="imposterGuessSec" style="gap:6px">
+            ${[20,30,45,60].map(n=>`<button class="btn alt ${st.imposterGuessSec===n?'active':''}" data-val="${n}" style="flex:1;min-height:0;padding:10px;font-size:14px">${n}s</button>`).join('')}
+          </div>` : ''}
         </details>
 
-        <details class="ai-panel" ${customCount>0?'open':''} ${st.gameMode==='wmlt'?'style="display:none"':''}>
+        <details class="ai-panel" ${customCount>0?'open':''} ${(st.gameMode==='wmlt'||st.gameMode==='imposter'||st.gameMode==='cards')?'style="display:none"':''}>
           <summary>Custom prompts ${customCount>0?`<span style="color:var(--green)">· ${customCount} loaded</span>`:''}</summary>
           <div style="height:var(--s3)"></div>
           <div class="sub" style="font-size:13px">One per line. Use <code style="background:rgba(255,255,255,.08);padding:.1em .35em;border-radius:4px">___</code> for the fill-in blank. Leave empty to use built-in prompts.</div>
@@ -1650,6 +2493,116 @@ function renderHostWMLT(reveal){
   `;
 }
 
+// ---------- Imposter host renderers ----------
+function renderHostImposterReveal(){
+  const playerEntries = Object.entries(hostState.players);
+  return `
+    <div class="sub" style="text-align:center;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--orange)">
+      Round ${hostState.round} · Reveal
+    </div>
+    <div class="prompt-box" style="text-align:center">
+      <div style="font-size:64px;line-height:1">🕵️</div>
+      <h2 style="margin-top:var(--s2)">Check your phone</h2>
+      <div class="sub" style="margin-top:var(--s2);font-size:16px">Everyone has a secret word. One of you has a <em>different</em> one — the imposter. Hide your screen so others can't see it.</div>
+    </div>
+    <div class="players">
+      ${playerEntries.map(([id,pl])=>`<div class="player-card"><span class="dot" style="background:${pl.color}"></span>${escapeHtml(pl.name)}</div>`).join('')}
+    </div>
+  `;
+}
+
+function renderHostImposterClue(){
+  const r = hostState.imp;
+  if(!r) return '';
+  const currentId = r.clueOrder[r.clueIndex];
+  const cur = hostState.players[currentId];
+  const order = r.clueOrder.map((id, i)=>{
+    const p = hostState.players[id];
+    const clue = r.clues[id];
+    const isCur = i === r.clueIndex;
+    return `<div class="score-row" style="--accent:${p.color};opacity:${(clue||isCur)?1:.5};border-left-width:${isCur?'10px':'6px'}">
+      <span class="rank">${i+1}</span>
+      <span class="nm">${escapeHtml(p.name)}${isCur?' <span class="sub" style="color:var(--green);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-left:8px">their turn</span>':''}</span>
+      <span class="pts" style="font-size:18px;color:${clue?p.color:'var(--ink-muted)'}">${clue?escapeHtml(clue):(isCur?'…':'')}</span>
+    </div>`;
+  }).join('');
+  return `
+    <div class="sub" style="text-align:center;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--orange)">
+      Round ${hostState.round} · Clues (${r.clueIndex+1}/${r.clueOrder.length})
+    </div>
+    <div class="prompt-big" style="font-size:clamp(22px,3.5vw,32px);color:var(--ink-dim);font-weight:700;text-align:center">${cur ? escapeHtml(cur.name) : '…'} is giving their clue</div>
+    <div class="scoreboard">${order}</div>
+  `;
+}
+
+function renderHostImposterVote(){
+  const r = hostState.imp;
+  if(!r) return '';
+  const total = Object.keys(hostState.players).length;
+  const voted = Object.keys(r.votes).length;
+  const clueList = r.clueOrder.map(id=>{
+    const p = hostState.players[id];
+    return `<div class="score-row" style="--accent:${p.color}">
+      <span class="nm">${escapeHtml(p.name)}</span>
+      <span class="pts" style="font-size:18px;color:${p.color}">${escapeHtml(r.clues[id]||'…')}</span>
+    </div>`;
+  }).join('');
+  return `
+    <div class="sub" style="text-align:center;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--orange)">
+      Round ${hostState.round} · Who's the imposter?
+    </div>
+    <div class="prompt-big" style="font-size:clamp(22px,3.5vw,32px);text-align:center">Pick on your phone</div>
+    <div style="text-align:center">
+      <div class="display" style="font-size:clamp(40px,8vw,72px)">${voted} <span style="color:var(--ink-muted);font-size:.5em">/ ${total}</span> voted</div>
+      <div class="vote-bar" style="max-width:420px;margin:var(--s3) auto;height:14px"><div style="width:${Math.round(voted/total*100)}%;background:linear-gradient(90deg,var(--orange),var(--red))"></div></div>
+    </div>
+    <div class="scoreboard">${clueList}</div>
+  `;
+}
+
+function renderHostImposterGuess(){
+  const r = hostState.imp;
+  if(!r) return '';
+  const imposter = hostState.players[r.imposterId];
+  return `
+    <div class="sub" style="text-align:center;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--red)">
+      Imposter caught!
+    </div>
+    <div class="prompt-box" style="text-align:center;border-color:${imposter?.color||'var(--red)'}">
+      <div style="font-size:48px;line-height:1">🎯</div>
+      <h2 style="margin-top:var(--s2)"><span style="color:${imposter?.color||'var(--red)'}">${escapeHtml(imposter?.name||'?')}</span> was the imposter</h2>
+      <div class="sub" style="margin-top:var(--s3);font-size:16px">They get one chance to guess the crew's word and steal the win.</div>
+    </div>
+  `;
+}
+
+function renderHostImposterResult(){
+  const r = hostState.imp;
+  if(!r) return '';
+  const imposter = hostState.players[r.imposterId];
+  const winText = r.winner === 'crew' ? 'CREW WINS' : 'IMPOSTER WINS';
+  const winColor = r.winner === 'crew' ? 'var(--green)' : 'var(--red)';
+  return `
+    <div class="sub" style="text-align:center;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:14px;color:${winColor}">
+      ${winText}
+    </div>
+    <div class="display" style="font-size:clamp(48px,10vw,96px);text-align:center;line-height:1.05">
+      ${escapeHtml(imposter?.name||'?')} <span style="color:var(--ink-muted);font-size:.5em">was the imposter</span>
+    </div>
+    <div style="display:flex;gap:var(--s4);justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:var(--s3)">
+      <div class="answer-card" style="border-color:var(--green);max-width:320px">
+        <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--green)">Crew word</div>
+        <div style="font-family:var(--display);font-size:clamp(28px,5vw,40px);font-weight:900">${escapeHtml(r.crewWord)}</div>
+      </div>
+      <div class="answer-card" style="border-color:var(--red);max-width:320px">
+        <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--red)">Imposter word</div>
+        <div style="font-family:var(--display);font-size:clamp(28px,5vw,40px);font-weight:900">${escapeHtml(r.imposterWord)}</div>
+      </div>
+    </div>
+    ${r.guess ? `<div style="text-align:center;margin-top:var(--s3);font-size:18px">Imposter's guess: <strong style="color:${r.guess.correct?'var(--green)':'var(--red)'}">${escapeHtml(r.guess.word||'(none)')}</strong> — ${r.guess.correct?'correct!':'wrong.'}</div>` : ''}
+  `;
+}
+
 function renderHostScores(){
   const players = Object.entries(hostState.players).sort((a,b)=>b[1].score-a[1].score);
   return `
@@ -1664,6 +2617,154 @@ function renderHostScores(){
       `).join('')}
     </div>
   `;
+}
+
+// =============== CARDS RENDER ===============
+function renderCzCard(card, opts){
+  opts = opts || {};
+  const lg = opts.lg ? ' lg' : '';
+  const playable = opts.playable ? ' playable' : '';
+  const unplayable = opts.unplayable ? ' unplayable' : '';
+  const ctype = card.color === 'crazy' ? ` data-ctype="${card.type}"` : '';
+  const dataId = ` data-card-id="${card.id}"`;
+  let center = '';
+  let corner = '';
+  if(card.type === 'num'){
+    center = `<div class="cz-num">${card.value}</div>`;
+    corner = `<div class="cz-corner tl">${card.value}</div><div class="cz-corner br">${card.value}</div>`;
+  } else if(card.type === 'wild'){
+    center = `<div class="cz-emoji">★</div><div class="cz-label">WILD</div>`;
+    corner = `<div class="cz-corner tl">★</div><div class="cz-corner br">★</div>`;
+  } else if(card.type === 'wd4'){
+    center = `<div class="cz-emoji">+4</div><div class="cz-label">WILD</div>`;
+    corner = `<div class="cz-corner tl">+4</div><div class="cz-corner br">+4</div>`;
+  } else if(card.type === 'skip'){
+    center = `<div class="cz-symbol">⊘</div>`;
+    corner = `<div class="cz-corner tl">⊘</div><div class="cz-corner br">⊘</div>`;
+  } else if(card.type === 'rev'){
+    center = `<div class="cz-symbol">⇄</div>`;
+    corner = `<div class="cz-corner tl">⇄</div><div class="cz-corner br">⇄</div>`;
+  } else if(card.type === 'd2'){
+    center = `<div class="cz-symbol">+2</div>`;
+    corner = `<div class="cz-corner tl">+2</div><div class="cz-corner br">+2</div>`;
+  } else {
+    center = `<div class="cz-emoji">${card.emoji||'?'}</div><div class="cz-label">${card.label||card.type}</div>`;
+    corner = `<div class="cz-corner tl">${card.emoji||''}</div><div class="cz-corner br">${card.emoji||''}</div>`;
+  }
+  return `<div class="cz-card ${card.color}${lg}${playable}${unplayable}"${ctype}${dataId}>${corner}<div class="cz-center">${center}</div></div>`;
+}
+
+function renderHostCards(){
+  const c = hostState.cards;
+  if(!c) return '<div></div>';
+  const order = c.playerOrder;
+  const N = order.length;
+  // Compute counts and top from local engine state
+  const handCounts = {};
+  for(const pid of order) handCounts[pid] = (c.hands?.[pid]||[]).length;
+  const discardTop = c.discard?.[c.discard.length - 1];
+  const drawCount = c.deck?.length ?? 0;
+  // Layout players around the table — top first, then sides clockwise
+  const positions = czSeatPositions(N);
+  const seatHtml = order.map((pid, idx) => {
+    const p = hostState.players[pid] || { name:'?', color:'#888' };
+    const pos = positions[idx];
+    const active = idx === c.turn ? ' active' : '';
+    const cnt = handCounts[pid] || 0;
+    const said = c.saidUno?.[pid];
+    const winner = c.winner === pid;
+    const miniBacks = Array.from({length: Math.min(cnt, 7)}).map(()=>`<div class="mini-back"></div>`).join('');
+    return `
+      <div class="seat${active}" style="${pos}">
+        <div class="seat-cards">${miniBacks}</div>
+        <div class="seat-name">
+          <span class="seat-color" style="background:${p.color||'#888'}"></span>
+          <span>${escapeHtml(p.name||'?')}</span>
+          <span class="seat-count">${cnt}</span>
+        </div>
+        ${said && cnt===1 ? `<div class="seat-uno">UNO!</div>` : ''}
+        ${winner ? `<div class="seat-uno" style="color:#21D26A">WINNER</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  // Discard top
+  const top = discardTop;
+  let displayTop = top;
+  if(top && (top.color === 'wild' || top.color === 'crazy') && CARDS_COLORS.includes(c.activeColor)){
+    displayTop = { ...top, color: c.activeColor };
+  }
+  const discardHtml = displayTop ? `<div class="discard-pile">${renderCzCard(displayTop, {lg:true})}</div>` : '';
+
+  // Penalty bubble
+  const penalty = c.drawPenalty > 0 ? `<div class="penalty-bubble">+${c.drawPenalty} pending!</div>` : '';
+
+  // Direction
+  const dirClass = c.direction === -1 ? ' reverse' : '';
+
+  // Feed
+  const feedHtml = c.feed.slice(-3).map(f => `<div class="feed-toast${f.kind==='big'?' big':''}" data-fid="${f.id}">${escapeHtml(f.msg)}</div>`).join('');
+
+  // Winner overlay
+  const winnerOverlay = c.winner ? `
+    <div class="winner-overlay">
+      <div style="text-align:center">
+        <h2>${escapeHtml(czPlayerName(c.winner))}</h2>
+        <div style="color:#aaa;font-size:18px;margin-bottom:30px">wins the round 🏆</div>
+        <button class="btn lg orange" id="czNextBtn">Play Again</button>
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="cards-host">
+      <div class="room-pill">
+        Room <span class="smallcode">${roomCode}</span>
+        <span style="opacity:.5">·</span>
+        ${N} players
+        <span style="opacity:.5">·</span>
+        <span style="cursor:pointer;color:var(--red)" id="czExitBtn">Exit</span>
+      </div>
+      <div class="cards-table">
+        <div class="direction-ring${dirClass}">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffcc00" stroke-width="2" stroke-dasharray="4 4"/><polygon points="85,50 75,45 75,55" fill="#ffcc00"/></svg>
+        </div>
+        ${seatHtml}
+        <div class="table-center">
+          <div class="draw-pile">
+            <div class="pile-back">💀</div>
+            <div class="pile-count">${drawCount}</div>
+          </div>
+          ${discardHtml}
+          ${penalty}
+        </div>
+        <div class="cards-feed">${feedHtml}</div>
+      </div>
+      ${winnerOverlay}
+    </div>
+  `;
+}
+
+// Seat positions around a virtual oval table
+function czSeatPositions(n){
+  const positions = [];
+  // place seat 0 at the bottom (closest to "host" view) and go clockwise
+  // Use angles starting from 90deg (bottom) going clockwise (decreasing)
+  for(let i=0;i<n;i++){
+    const angle = Math.PI * 0.5 - (i * Math.PI * 2 / n);
+    // Oval radii — wider than tall to fit landscape
+    const rx = 40, ry = 36;
+    const cx = 50 + rx * Math.cos(angle);
+    const cy = 50 - ry * Math.sin(angle);
+    positions.push(`left: ${cx}%; top: ${cy}%; transform: translate(-50%, -50%);`);
+  }
+  return positions;
+}
+
+function attachHostCardsHandlers(){
+  const ex = document.getElementById('czExitBtn');
+  if(ex) ex.onclick = leaveGame;
+  const nx = document.getElementById('czNextBtn');
+  if(nx) nx.onclick = ()=>{ startCardsGame(); };
 }
 
 function renderHostFinal(){
@@ -1723,8 +2824,10 @@ function ensurePlayerChannel(){
   if(channel) return;
   channel = makeChannel();
   channel.on('state', payload => { viewState = payload.s; playerRender(); });
+  channel.on('hand', payload => { myHand = payload.hand || []; playerRender(); });
   channel.onConnect(()=>{
     channel.sub(`${TOPIC_PREFIX}/${roomCode}/state`);
+    channel.sub(`${TOPIC_PREFIX}/${roomCode}/hand/${me.id}`);
     sendHello();
     setTimeout(sendHello, 700);
     setTimeout(sendHello, 2000);
@@ -1754,6 +2857,13 @@ function playerSig(s, myP){
     const tally = Object.values(p.votes).join('');
     return base + '|' + p.id + '|' + myVote + '|' + tally;
   }
+  if(s.phase==='imp_reveal' || s.phase==='imp_clue' || s.phase==='imp_vote' || s.phase==='imp_guess' || s.phase==='imp_result'){
+    const r = s.imp || {};
+    const clues = r.clues ? Object.entries(r.clues).map(([k,v])=>`${k}:${v}`).sort().join(',') : '';
+    const votes = r.votes ? Object.keys(r.votes).sort().join(',') : '';
+    const myVote = r.votes ? (r.votes[me.id]||'') : '';
+    return base + '|' + (r.clueIndex||0) + '|' + clues + '|' + myVote + '|' + votes + '|' + (r.winner||'');
+  }
   if(s.phase==='scores' || s.phase==='final'){
     return base + '|' + Object.entries(s.players).map(([id,p])=>`${id}:${p.score}`).join(',');
   }
@@ -1781,8 +2891,16 @@ function playerRender(){
   }
   const s = viewState;
   const myP = s.players[me.id];
+
+  // Cards mode takes over the screen
+  if(s.phase === 'cards_play'){
+    app.innerHTML = renderPlayerCards(myP);
+    attachPlayerCardsHandlers();
+    return;
+  }
+
   const left = Math.max(0, Math.ceil((s.deadline - Date.now())/1000));
-  const showTimer = ['answering','voting'].includes(s.phase);
+  const showTimer = ['answering','voting','imp_clue','imp_vote','imp_guess','imp_reveal'].includes(s.phase);
 
   // Auto-submit when answering timer hits zero
   if(s.phase === 'answering' && left === 0){
@@ -1802,6 +2920,11 @@ function playerRender(){
   else if(s.phase==='answering') body = renderPlayerAnswering(myP);
   else if(s.phase==='voting') body = isWMLT ? renderPlayerWMLTPicking(myP) : renderPlayerVoting(myP);
   else if(s.phase==='reveal') body = isWMLT ? renderPlayerWMLTReveal(myP) : renderPlayerReveal(myP);
+  else if(s.phase==='imp_reveal') body = renderPlayerImposterReveal(myP);
+  else if(s.phase==='imp_clue') body = renderPlayerImposterClue(myP);
+  else if(s.phase==='imp_vote') body = renderPlayerImposterVote(myP);
+  else if(s.phase==='imp_guess') body = renderPlayerImposterGuess(myP);
+  else if(s.phase==='imp_result') body = renderPlayerImposterResult(myP);
   else if(s.phase==='scores') body = renderPlayerScores(myP);
   else if(s.phase==='final') body = renderPlayerFinal(myP);
 
@@ -2037,6 +3160,171 @@ function renderPlayerWMLTReveal(){
   `;
 }
 
+// ---------- Imposter player renderers ----------
+function renderPlayerImposterReveal(){
+  const r = viewState.imp;
+  if(!r) return '<div class="empty-state">…</div>';
+  const iAmImposter = r.imposterId === me.id;
+  const myWord = iAmImposter ? r.imposterWord : r.crewWord;
+  const bgGrad = iAmImposter
+    ? 'linear-gradient(135deg,#4a0030,#1a0030)'
+    : 'linear-gradient(135deg,#00352d,#001a14)';
+  const roleColor = iAmImposter ? 'var(--red)' : 'var(--green)';
+  return `
+    <div class="prompt-box" style="background:${bgGrad};border-color:${roleColor};text-align:center;padding:var(--s5)">
+      <div class="sub" style="font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:13px;color:${roleColor}">You are</div>
+      <div style="font-family:var(--display);font-size:clamp(40px,12vw,72px);font-weight:900;line-height:1;margin:var(--s2) 0;color:${roleColor}">${iAmImposter ? 'IMPOSTER' : 'CREW'}</div>
+      <div class="sub" style="margin-top:var(--s3);font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--ink-dim)">Your word</div>
+      <div style="font-family:var(--display);font-size:clamp(36px,10vw,64px);font-weight:900;line-height:1.05;margin-top:var(--s2)">${escapeHtml(myWord||'…')}</div>
+    </div>
+    <div class="sub" style="text-align:center;font-size:14px;color:var(--ink-muted);margin-top:var(--s3)">
+      ${iAmImposter
+        ? 'You got a <em>different</em> word from everyone else. Bluff your way through clues so they can\'t spot you.'
+        : 'Give a one-word clue that points to your word — but vague enough the imposter can\'t copy it.'}
+    </div>
+  `;
+}
+
+function renderPlayerImposterClue(){
+  const r = viewState.imp;
+  if(!r) return '<div class="empty-state">…</div>';
+  const iAmImposter = r.imposterId === me.id;
+  const myWord = iAmImposter ? r.imposterWord : r.crewWord;
+  const currentId = r.clueOrder[r.clueIndex];
+  const myTurn = currentId === me.id;
+  const myClue = r.clues[me.id];
+  const cluesGiven = r.clueOrder.slice(0, r.clueIndex).map(id=>{
+    const p = viewState.players[id];
+    return `<div class="score-row" style="--accent:${p.color}">
+      <span class="nm">${escapeHtml(p.name)}</span>
+      <span class="pts" style="font-size:18px;color:${p.color}">${escapeHtml(r.clues[id]||'…')}</span>
+    </div>`;
+  }).join('');
+  return `
+    <div class="prompt-box" style="text-align:center;padding:var(--s4)">
+      <div class="sub" style="font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--ink-dim)">Your word</div>
+      <div style="font-family:var(--display);font-size:clamp(28px,7vw,40px);font-weight:900;color:${iAmImposter?'var(--red)':'var(--green)'}">${escapeHtml(myWord||'')}</div>
+    </div>
+    ${myTurn
+      ? `<div class="prompt-box">
+          <div class="sub" style="margin-bottom:var(--s2);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--orange)">Your turn — one word</div>
+          <input id="impClueInput" maxlength="40" placeholder="one word clue" autofocus>
+          <div style="height:var(--s3)"></div>
+          <button class="btn submit-imp-clue" style="width:100%">Submit clue</button>
+          <div class="sub" style="text-align:center;margin-top:var(--s2);font-size:12px;color:var(--ink-muted)">Can't be the word itself.</div>
+        </div>`
+      : (myClue
+          ? `<div class="prompt-box" style="text-align:center">
+              <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--green)">You said</div>
+              <div style="font-family:var(--display);font-size:clamp(28px,7vw,42px);font-weight:900">${escapeHtml(myClue)}</div>
+              <div class="sub" style="margin-top:var(--s2);font-size:13px;color:var(--ink-muted)">Waiting on the others…</div>
+            </div>`
+          : `<div class="prompt-box" style="text-align:center">
+              <div class="sub" style="font-size:14px;color:var(--ink-dim)">
+                <strong style="color:${viewState.players[currentId]?.color||'#fff'}">${escapeHtml(viewState.players[currentId]?.name||'…')}</strong> is giving their clue…
+              </div>
+            </div>`)
+    }
+    ${cluesGiven ? `<div class="sub" style="text-align:center;font-size:12px;color:var(--ink-muted);margin-top:var(--s2);text-transform:uppercase;letter-spacing:.1em;font-weight:800">Clues so far</div>
+    <div class="scoreboard">${cluesGiven}</div>` : ''}
+  `;
+}
+
+function renderPlayerImposterVote(){
+  const r = viewState.imp;
+  if(!r) return '<div class="empty-state">…</div>';
+  const myVote = r.votes[me.id];
+  const playerEntries = Object.entries(viewState.players);
+  return `
+    <div class="prompt-box">
+      <div class="sub" style="margin-bottom:var(--s2);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--red)">Who's the imposter?</div>
+      <div style="font-family:var(--display);font-size:clamp(22px,5vw,32px);font-weight:800;line-height:1.2">Pick the one whose clue felt off.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)">
+      ${playerEntries.map(([id,pl])=>{
+        if(id === me.id) return '';
+        const isPicked = myVote === id;
+        return `<button class="imp-vote-btn ${isPicked?'picked':''}" data-target="${id}" style="
+          display:flex;align-items:center;gap:var(--s3);
+          background:${isPicked?'color-mix(in srgb, '+pl.color+' 22%, rgba(255,255,255,.05))':'rgba(255,255,255,.05)'};
+          border:3px solid ${isPicked?pl.color:'var(--line-2)'};
+          border-radius:var(--r-md);padding:14px;text-align:left;
+          font-family:var(--body);font-weight:800;font-size:16px;color:var(--ink);
+          cursor:pointer;min-height:72px;
+          ${isPicked?'box-shadow:0 0 0 4px color-mix(in srgb, '+pl.color+' 25%, transparent);':''}
+        ">
+          ${avatarSVG(pl.color, id, 44)}
+          <div style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1">
+            <span>${escapeHtml(pl.name)}</span>
+            <span style="color:${pl.color};font-size:12px;font-weight:700">${escapeHtml(r.clues[id]||'…')}</span>
+            ${isPicked?`<span style="color:${pl.color};font-size:11px;letter-spacing:.1em;text-transform:uppercase">Accused</span>`:''}
+          </div>
+        </button>`;
+      }).join('')}
+    </div>
+    ${myVote
+      ? '<div class="sub" style="text-align:center;color:var(--green);font-weight:800;margin-top:var(--s3)">Vote locked — tap another to change</div>'
+      : '<div class="sub" style="text-align:center;font-size:13px;color:var(--ink-muted);margin-top:var(--s2)">Tap to vote</div>'}
+  `;
+}
+
+function renderPlayerImposterGuess(){
+  const r = viewState.imp;
+  if(!r) return '<div class="empty-state">…</div>';
+  const iAmImposter = r.imposterId === me.id;
+  if(iAmImposter){
+    return `
+      <div class="prompt-box" style="border-color:var(--red);text-align:center">
+        <div class="sub" style="font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--red)">You were caught!</div>
+        <h2 style="margin-top:var(--s2)">Last chance.</h2>
+        <div class="sub" style="margin:var(--s2) 0;font-size:14px">Guess the crew's word to steal the win.</div>
+        <input id="impGuessInput" maxlength="40" placeholder="the crew's word" autofocus>
+        <div style="height:var(--s3)"></div>
+        <button class="btn submit-imp-guess" style="width:100%">Submit guess</button>
+      </div>
+    `;
+  }
+  const imposter = viewState.players[r.imposterId];
+  return `
+    <div class="prompt-box" style="text-align:center">
+      <div class="sub" style="font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--red)">Imposter caught</div>
+      <h2 style="margin-top:var(--s2)"><span style="color:${imposter?.color||'#fff'}">${escapeHtml(imposter?.name||'?')}</span></h2>
+      <div class="sub" style="margin-top:var(--s2);font-size:14px">They're guessing the crew's word now…</div>
+    </div>
+  `;
+}
+
+function renderPlayerImposterResult(){
+  const r = viewState.imp;
+  if(!r) return '';
+  const iAmImposter = r.imposterId === me.id;
+  const iWon = (r.winner === 'imposter') === iAmImposter;
+  const winText = r.winner === 'crew' ? 'CREW WINS' : 'IMPOSTER WINS';
+  const winColor = r.winner === 'crew' ? 'var(--green)' : 'var(--red)';
+  const imposter = viewState.players[r.imposterId];
+  return `
+    <div style="text-align:center">
+      <div class="sub" style="font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:14px;color:${winColor}">${winText}</div>
+      <div class="display" style="font-size:clamp(40px,12vw,72px);margin:var(--s2) 0;color:${iWon?'var(--green)':'var(--ink-dim)'}">${iWon?'🏆 You win':'GG'}</div>
+    </div>
+    <div class="answer-card" style="border-color:${imposter?.color||'var(--red)'};text-align:center">
+      <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:${imposter?.color||'var(--red)'}">Imposter</div>
+      <div style="font-family:var(--display);font-size:clamp(24px,6vw,32px);font-weight:900">${escapeHtml(imposter?.name||'?')}</div>
+    </div>
+    <div style="display:flex;gap:var(--s3);justify-content:center;flex-wrap:wrap">
+      <div class="answer-card" style="border-color:var(--green);flex:1;min-width:140px">
+        <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--green)">Crew word</div>
+        <div style="font-family:var(--display);font-size:clamp(22px,5vw,28px);font-weight:900">${escapeHtml(r.crewWord)}</div>
+      </div>
+      <div class="answer-card" style="border-color:var(--red);flex:1;min-width:140px">
+        <div class="sub" style="font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--red)">Imposter word</div>
+        <div style="font-family:var(--display);font-size:clamp(22px,5vw,28px);font-weight:900">${escapeHtml(r.imposterWord)}</div>
+      </div>
+    </div>
+    ${r.guess ? `<div class="sub" style="text-align:center;font-size:14px">Imposter guessed: <strong style="color:${r.guess.correct?'var(--green)':'var(--red)'}">${escapeHtml(r.guess.word||'(none)')}</strong> — ${r.guess.correct?'correct!':'wrong.'}</div>` : ''}
+  `;
+}
+
 function renderPlayerScores(){
   const players = Object.entries(viewState.players).sort((a,b)=>b[1].score-a[1].score);
   return `
@@ -2051,6 +3339,220 @@ function renderPlayerScores(){
       `).join('')}
     </div>
   `;
+}
+
+// =============== CARDS PLAYER (PHONE) RENDER ===============
+// Re-implement isPlayable on the phone, using viewState.cards (no deck/hands)
+function pCzIsPlayable(card, vc){
+  if(vc.drawPenalty > 0){
+    if(vc.drawType==='d2') return ['d2','wd4','mirror'].includes(card.type);
+    if(vc.drawType==='d4') return ['wd4','mirror','revd4'].includes(card.type);
+    if(vc.drawType==='d25' || vc.drawType==='d99') return card.type==='mirror';
+    return false;
+  }
+  if(card.color==='wild' || card.color==='crazy') return true;
+  if(card.type==='num' && card.value===8) return true;
+  if(card.color===vc.activeColor) return true;
+  const top = vc.discardTop;
+  if(!top) return false;
+  if(card.type==='num' && top.type==='num' && card.value===top.value) return true;
+  if(card.type!=='num' && card.type===top.type) return true;
+  return false;
+}
+function pCzNeedsColor(card, vc){
+  return card.type==='wild' || card.type==='wd4' || card.type==='dumpcolor' ||
+    (card.type==='num' && card.value===8) ||
+    (card.type==='mirror' && vc.drawPenalty===0) ||
+    ['d25','d99','fthisguy','steal','swap','skipall','touchgrass','reset','chaos','timestop','double','revd4'].includes(card.type);
+}
+function pCzNeedsTarget(card){
+  return ['steal','swap','fthisguy','d25','d99'].includes(card.type) ||
+    (card.type==='num' && card.value===7);
+}
+
+function renderPlayerCards(myP){
+  const c = viewState.cards;
+  if(!c) return `<div class="center"><div class="sub">Setting up…</div></div>`;
+  if(c.winner){
+    const won = c.winner === me.id;
+    return `
+      <div class="header"><div>${wordmarkHTML('ZANTANA','sm')}</div></div>
+      <div class="center"><div class="stack" style="text-align:center;align-items:center">
+        <div style="font-size:42px;background:linear-gradient(135deg,#ffcc00,#ff2e4a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900">
+          ${won ? 'YOU WIN 🏆' : `${escapeHtml(czPlayerNameView(c.winner))} won`}
+        </div>
+        <div class="sub">${won ? 'You absolute legend' : 'Get them next round'}</div>
+      </div></div>
+    `;
+  }
+  const myTurn = c.playerOrder[c.turn] === me.id;
+  const top = c.discardTop;
+  let displayTop = top;
+  if(top && (top.color === 'wild' || top.color === 'crazy') && CARDS_COLORS.includes(c.activeColor)){
+    displayTop = { ...top, color: c.activeColor };
+  }
+  const colorChip = CARDS_COLORS.includes(c.activeColor) ?
+    `<span class="color-chip" style="background:${({red:'#ff2e4a',yellow:'#ffcc00',green:'#2ecc71',blue:'#2e9bff'})[c.activeColor]}"></span>` : '';
+  const handHtml = (myHand||[]).map(card => {
+    const playable = myTurn && pCzIsPlayable(card, c);
+    return renderCzCard(card, { playable, unplayable: myTurn && !playable });
+  }).join('');
+  const canStack = (myHand||[]).some(card => pCzIsPlayable(card, c));
+  const showPass = myTurn && c.drawPenalty > 0 && !canStack;
+  const showUno = myTurn && (myHand||[]).length === 2 && !c.saidUno[me.id];
+  const showDraw = myTurn && c.drawPenalty === 0;
+  const otherPlayers = c.playerOrder.filter(pid => pid !== me.id).map(pid => {
+    const op = viewState.players[pid] || {name:'?', color:'#888'};
+    const active = c.playerOrder[c.turn] === pid;
+    return `<div class="other-pill${active?' active':''}">
+      <span class="dot" style="background:${op.color||'#888'}"></span>
+      <span>${escapeHtml(op.name||'?')}</span>
+      <span class="ct">${c.handCounts[pid]||0}</span>
+      ${c.saidUno[pid] && c.handCounts[pid]===1 ? '<span style="color:#ffcc00">UNO!</span>' : ''}
+    </div>`;
+  }).join('');
+  const turnInfo = myTurn ?
+    `<span class="badge you">YOUR TURN</span>` :
+    `<span class="badge">${escapeHtml(czPlayerNameView(c.playerOrder[c.turn]))}'s turn</span>`;
+  const penalty = c.drawPenalty > 0 ? `<div style="margin-top:8px;color:#ff2e4a;font-weight:900;font-size:16px">⚠️ +${c.drawPenalty} pending — stack or take it</div>` : '';
+
+  // Picker overlay
+  let pickerHtml = '';
+  if(czPicker){
+    if(czPicker.stage === 'color'){
+      pickerHtml = `<div class="cz-picker"><div class="panel">
+        <h3>Pick a color 🎨</h3>
+        <div class="colors">
+          <button class="color-btn red" data-cz-color="red">RED</button>
+          <button class="color-btn yellow" data-cz-color="yellow">YELLOW</button>
+          <button class="color-btn green" data-cz-color="green">GREEN</button>
+          <button class="color-btn blue" data-cz-color="blue">BLUE</button>
+        </div>
+        <button class="cancel-btn" data-cz-cancel>Cancel</button>
+      </div></div>`;
+    } else if(czPicker.stage === 'target'){
+      const titles = { steal:'Steal from who? 🦝', swap:'Swap hands with? 🔄', fthisguy:'F*** which guy? 🖕', d25:'Drop +25 on who? 💀', d99:'Drop +99 on who? ☠️' };
+      const card = czPicker.card;
+      const title = (card.type==='num' && card.value===7) ? 'Swap with who? (7)' : (titles[card.type] || 'Pick a victim');
+      const targets = c.playerOrder.filter(pid => pid !== me.id).map(pid => {
+        const op = viewState.players[pid] || {name:'?'};
+        return `<button class="target-btn" data-cz-target="${pid}">
+          <span>${escapeHtml(op.name||'?')}</span>
+          <span style="opacity:.7">${c.handCounts[pid]||0} cards</span>
+        </button>`;
+      }).join('');
+      pickerHtml = `<div class="cz-picker"><div class="panel">
+        <h3>${title}</h3>
+        <div class="targets">${targets}</div>
+        <button class="cancel-btn" data-cz-cancel>Cancel</button>
+      </div></div>`;
+    }
+  }
+
+  return `
+    <div class="cards-phone">
+      <div class="header" style="position:fixed;top:0;left:0;right:0;z-index:5">
+        <div>${wordmarkHTML('ZANTANA','sm')}</div>
+        <div class="row" style="gap:8px">
+          <div class="pill">${(myHand||[]).length} cards</div>
+          <button class="pill" id="exitBtn" style="background:rgba(255,51,85,.16);color:var(--red);border-color:rgba(255,51,85,.35);cursor:pointer">Exit</button>
+        </div>
+      </div>
+      <div class="phone-status">
+        ${turnInfo}
+        ${penalty}
+      </div>
+      <div class="phone-top-card">
+        ${displayTop ? renderCzCard(displayTop, {lg:true}) : ''}
+        <div class="top-info">
+          <div>color${colorChip}</div>
+          <div style="margin-top:4px;color:var(--ink-muted);font-size:11px">${c.drawCount} left in deck</div>
+        </div>
+      </div>
+      <div class="phone-actions">
+        <button class="pa-btn draw" id="czDrawBtn" ${!showDraw?'disabled':''}>${showDraw?'Draw a card':'Draw'}</button>
+        ${showPass ? `<button class="pa-btn pass" id="czPassBtn">Take +${c.drawPenalty}</button>` : ''}
+        ${showUno ? `<button class="pa-btn uno" id="czUnoBtn">UNO!</button>` : ''}
+      </div>
+      <div class="phone-others">${otherPlayers}</div>
+      <div class="phone-hand">${handHtml}</div>
+      ${pickerHtml}
+    </div>
+  `;
+}
+function czPlayerNameView(pid){
+  return viewState.players[pid]?.name || '???';
+}
+function attachPlayerCardsHandlers(){
+  const ex = document.getElementById('exitBtn');
+  if(ex) ex.onclick = leaveGame;
+  const c = viewState.cards;
+  if(!c) return;
+
+  // Card click → start play flow
+  document.querySelectorAll('.phone-hand .cz-card').forEach(el => {
+    el.onclick = ()=>{
+      if(czPicker) return;
+      const cardId = parseInt(el.dataset.cardId);
+      const card = (myHand||[]).find(x => x.id === cardId);
+      if(!card) return;
+      if(!pCzIsPlayable(card, c)) { toast("Can't play that"); return; }
+      const needsColor = pCzNeedsColor(card, c);
+      const needsTarget = pCzNeedsTarget(card);
+      if(needsTarget){
+        czPicker = { stage: 'target', card, color: null, targetId: null, needsColor };
+      } else if(needsColor){
+        czPicker = { stage: 'color', card, color: null, targetId: null, needsColor };
+      } else {
+        sendCardPlay(card.id, null, null);
+        return;
+      }
+      lastPlayerSig = ''; // force re-render
+      playerRender();
+    };
+  });
+
+  // Picker handlers
+  document.querySelectorAll('[data-cz-color]').forEach(el => {
+    el.onclick = ()=>{
+      const color = el.dataset.czColor;
+      czPicker.color = color;
+      if(czPicker.needsTarget && !czPicker.targetId){
+        czPicker.stage = 'target';
+        lastPlayerSig=''; playerRender();
+        return;
+      }
+      sendCardPlay(czPicker.card.id, czPicker.color, czPicker.targetId);
+      czPicker = null;
+      lastPlayerSig=''; playerRender();
+    };
+  });
+  document.querySelectorAll('[data-cz-target]').forEach(el => {
+    el.onclick = ()=>{
+      const targetId = el.dataset.czTarget;
+      czPicker.targetId = targetId;
+      if(czPicker.needsColor && !czPicker.color){
+        czPicker.stage = 'color';
+        lastPlayerSig=''; playerRender();
+        return;
+      }
+      sendCardPlay(czPicker.card.id, czPicker.color, czPicker.targetId);
+      czPicker = null;
+      lastPlayerSig=''; playerRender();
+    };
+  });
+  const cancelBtn = document.querySelector('[data-cz-cancel]');
+  if(cancelBtn) cancelBtn.onclick = ()=>{ czPicker = null; lastPlayerSig=''; playerRender(); };
+
+  const drawBtn = document.getElementById('czDrawBtn');
+  if(drawBtn) drawBtn.onclick = ()=>{ channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'cardDraw', { pid: me.id }); };
+  const passBtn = document.getElementById('czPassBtn');
+  if(passBtn) passBtn.onclick = ()=>{ channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'cardDraw', { pid: me.id }); };
+  const unoBtn = document.getElementById('czUnoBtn');
+  if(unoBtn) unoBtn.onclick = ()=>{ channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'cardUno', { pid: me.id }); };
+}
+function sendCardPlay(cardId, color, targetId){
+  channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'cardPlay', { pid: me.id, cardId, color, targetId });
 }
 
 function renderPlayerFinal(){
@@ -2135,6 +3637,48 @@ function attachPlayerHandlers(){
       playerRender();
     };
   });
+  // ---------- Imposter handlers ----------
+  const impClueBtn = document.querySelector('.submit-imp-clue');
+  if(impClueBtn){
+    impClueBtn.onclick = ()=>{
+      const inp = document.getElementById('impClueInput');
+      const text = (inp?.value||'').trim();
+      if(!text){ if(inp){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); } return; }
+      channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'impClue', { pid: me.id, text });
+      impClueBtn.disabled = true;
+      if(inp) inp.disabled = true;
+    };
+  }
+  const impClueInput = document.getElementById('impClueInput');
+  if(impClueInput){
+    impClueInput.addEventListener('keydown', e=>{ if(e.key==='Enter') impClueBtn?.click(); });
+  }
+  document.querySelectorAll('.imp-vote-btn').forEach(btn=>{
+    btn.onclick = ()=>{
+      const targetId = btn.dataset.target;
+      channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'impVote', { voterId: me.id, targetId });
+      if(viewState?.imp){ viewState.imp.votes = { ...(viewState.imp.votes||{}), [me.id]: targetId }; }
+      document.querySelectorAll('.imp-vote-btn').forEach(b=>b.classList.remove('picked'));
+      btn.classList.add('picked');
+      lastPlayerSig = '';
+      playerRender();
+    };
+  });
+  const impGuessBtn = document.querySelector('.submit-imp-guess');
+  if(impGuessBtn){
+    impGuessBtn.onclick = ()=>{
+      const inp = document.getElementById('impGuessInput');
+      const text = (inp?.value||'').trim();
+      if(!text){ if(inp){ inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); } return; }
+      channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'impGuess', { pid: me.id, word: text });
+      impGuessBtn.disabled = true;
+      if(inp) inp.disabled = true;
+    };
+  }
+  const impGuessInput = document.getElementById('impGuessInput');
+  if(impGuessInput){
+    impGuessInput.addEventListener('keydown', e=>{ if(e.key==='Enter') impGuessBtn?.click(); });
+  }
 }
 
 function escapeHtml(str){

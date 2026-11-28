@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crazy Ahh Dih Cards 💀</title>
+<style>
+  :root {
+    --red: #ff2e4a;
+    --yellow: #ffcc00;
+    --green: #2ecc71;
+    --blue: #2e9bff;
+    --wild: linear-gradient(135deg, #ff2e4a 0%, #ffcc00 33%, #2ecc71 66%, #2e9bff 100%);
+    --bg: #0a0a14;
+    --table: radial-gradient(ellipse at center, #1a3a2a 0%, #081a12 70%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: #fff;
+    user-select: none;
+  }
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,46,74,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(46,155,255,0.15) 0%, transparent 40%),
+      var(--bg);
+  }
+
+  /* TITLE */
+  #title-screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #1a0030 0%, #000 100%);
+    transition: opacity 0.6s, transform 0.6s;
+    padding: 20px;
+  }
+  #title-screen.hide { opacity: 0; transform: scale(1.1); pointer-events: none; }
+  #title-screen h1 {
+    font-size: clamp(42px, 8vw, 96px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00, #2ecc71, #2e9bff);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: hue 4s linear infinite;
+    text-align: center;
+    line-height: 0.9;
+    text-shadow: 0 0 80px rgba(255, 200, 0, 0.3);
+  }
+  #title-screen .sub {
+    margin-top: 12px;
+    color: #888;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  #title-screen .tag {
+    margin-top: 8px;
+    color: #ff5577;
+    font-style: italic;
+    font-size: 13px;
+    text-align: center;
+  }
+  @keyframes hue {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  #title-screen button {
+    margin-top: 36px;
+    padding: 18px 48px;
+    font-size: 18px;
+    font-weight: 800;
+    border: none;
+    border-radius: 100px;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 10px 40px rgba(255, 46, 74, 0.5);
+    transition: transform 0.2s;
+  }
+  #title-screen button:hover { transform: translateY(-2px) scale(1.05); }
+  #title-screen .rules {
+    margin-top: 24px;
+    max-width: 600px;
+    text-align: center;
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 0 20px;
+  }
+  #title-screen .rules b { color: #ffcc00; }
+
+  /* TABLE */
+  #game {
+    position: relative;
+    width: 100%; height: 100%;
+    background: var(--table);
+    overflow: hidden;
+  }
+
+  /* OPPONENTS */
+  .opponent {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: all 0.4s;
+    z-index: 4;
+  }
+  .opponent.active .name {
+    background: linear-gradient(135deg, #ffcc00, #ff2e4a);
+    color: #000;
+    box-shadow: 0 0 30px rgba(255, 200, 0, 0.6);
+  }
+  .opponent .name {
+    background: rgba(0,0,0,0.55);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .opponent .count {
+    margin-left: 6px;
+    color: #ffcc00;
+  }
+  .opponent .hand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+  .opponent .hand .card-back {
+    width: 38px; height: 56px;
+    margin-left: -22px;
+    transition: all 0.3s;
+  }
+  .opponent .hand .card-back:first-child { margin-left: 0; }
+
+  #op-top { top: 16px; left: 50%; transform: translateX(-50%); }
+  #op-left { left: 12px; top: 50%; transform: translateY(-50%); }
+  #op-right { right: 12px; top: 50%; transform: translateY(-50%); }
+  #op-left .hand, #op-right .hand { flex-direction: column; }
+  #op-left .hand .card-back, #op-right .hand .card-back {
+    margin-left: 0; margin-top: -22px;
+    width: 56px; height: 38px;
+  }
+  #op-left .hand .card-back:first-child, #op-right .hand .card-back:first-child { margin-top: 0; }
+
+  /* CENTER PILES */
+  #table-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; gap: 30px;
+    align-items: center;
+    z-index: 3;
+  }
+  #draw-pile {
+    cursor: pointer;
+    position: relative;
+    width: 90px; height: 130px;
+    transition: transform 0.2s;
+  }
+  #draw-pile:hover { transform: translateY(-4px) rotate(-2deg); }
+  #draw-pile .card-back {
+    position: absolute;
+    width: 90px; height: 130px;
+  }
+  #draw-pile .count-badge {
+    position: absolute;
+    bottom: -8px; right: -8px;
+    background: #fff;
+    color: #000;
+    border-radius: 100px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 10;
+  }
+  #discard-pile {
+    position: relative;
+    width: 90px; height: 130px;
+  }
+  #discard-pile .card {
+    position: absolute;
+    top: 0; left: 0;
+    width: 90px; height: 130px;
+  }
+
+  /* PLAYER */
+  #player-hand-wrap {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    padding: 16px 20px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 5;
+  }
+  #player-info {
+    display: flex; gap: 10px; align-items: center;
+    font-size: 13px;
+    color: #ccc;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #player-info.active .you-badge {
+    background: linear-gradient(135deg, #ffcc00, #ff2e4a);
+    color: #000;
+    animation: pulse 1.5s infinite;
+  }
+  .you-badge {
+    background: rgba(0,0,0,0.5);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.6); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 200, 0, 0); }
+  }
+  #uno-btn, #pass-btn {
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    display: none;
+  }
+  #uno-btn.show, #pass-btn.show { display: inline-block; animation: pulse 1s infinite; }
+
+  #player-hand {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: nowrap;
+    min-height: 140px;
+    perspective: 1000px;
+  }
+  #player-hand .card {
+    margin-left: -30px;
+    cursor: pointer;
+    transition: transform 0.2s, margin 0.3s;
+  }
+  #player-hand .card:first-child { margin-left: 0; }
+  #player-hand .card:hover {
+    transform: translateY(-20px) scale(1.05);
+    z-index: 10;
+  }
+  #player-hand .card.unplayable {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    cursor: not-allowed;
+  }
+  #player-hand .card.playable {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  /* CARDS */
+  .card {
+    width: 90px; height: 130px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 0 0 3px rgba(255,255,255,0.1);
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .card.red { background: var(--red); }
+  .card.yellow { background: var(--yellow); }
+  .card.green { background: var(--green); }
+  .card.blue { background: var(--blue); }
+  .card.wild { background: var(--wild); background-size: 200% 200%; }
+  .card.crazy { background: linear-gradient(135deg, #1a0030, #4a0030); }
+  .card.crazy[data-ctype="d99"], .card.crazy[data-ctype="d25"] { background: linear-gradient(135deg, #2a0000, #800000); }
+  .card.crazy[data-ctype="mirror"] { background: linear-gradient(135deg, #1a3a4a, #4a7a8a); }
+  .card.crazy[data-ctype="chaos"] { background: linear-gradient(135deg, #4a1a4a, #aa2aaa); }
+  .card.crazy[data-ctype="steal"] { background: linear-gradient(135deg, #2a1a00, #6a4a1a); }
+  .card.crazy[data-ctype="skipall"] { background: linear-gradient(135deg, #4a004a, #aa00aa); }
+  .card.crazy[data-ctype="swap"] { background: linear-gradient(135deg, #001a4a, #2a4aaa); }
+  .card.crazy[data-ctype="dumpcolor"] { background: linear-gradient(135deg, #003a1a, #2a7a4a); }
+  .card.crazy[data-ctype="touchgrass"] { background: linear-gradient(135deg, #1a3a00, #4a7a1a); }
+  .card.crazy[data-ctype="reset"] { background: linear-gradient(135deg, #003a3a, #2a7a7a); }
+  .card.crazy[data-ctype="timestop"] { background: linear-gradient(135deg, #1a1a4a, #3a3aaa); }
+  .card.crazy[data-ctype="fthisguy"] { background: linear-gradient(135deg, #4a0000, #aa1a1a); }
+  .card.crazy[data-ctype="double"] { background: linear-gradient(135deg, #4a3a00, #aa8a1a); }
+  .card.crazy[data-ctype="revd4"] { background: linear-gradient(135deg, #003a4a, #2a6a8a); }
+  .card .center {
+    position: absolute;
+    inset: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #000;
+    overflow: hidden;
+    text-align: center;
+    padding: 4px;
+  }
+  .card.wild .center, .card.crazy .center {
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+  }
+  .card .num {
+    font-size: 44px;
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    transform: skew(-5deg);
+  }
+  .card.red .num { color: #ff2e4a; }
+  .card.yellow .num { color: #d4a800; }
+  .card.green .num { color: #2ecc71; }
+  .card.blue .num { color: #2e9bff; }
+  .card .symbol {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .card .corner {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.95);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+    z-index: 2;
+    line-height: 1;
+  }
+  .card .corner.tl { top: 6px; left: 8px; }
+  .card .corner.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
+  .card .label {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(0,0,0,0.7);
+    padding: 3px 4px 0;
+    line-height: 1.1;
+  }
+  .card.wild .label, .card.crazy .label { color: rgba(255,255,255,0.95); text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  .card .emoji {
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  /* CARD BACK */
+  .card-back {
+    width: 90px; height: 130px;
+    border-radius: 10px;
+    background:
+      repeating-linear-gradient(45deg, #1a0030 0 8px, #0a0014 8px 16px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 0 0 3px rgba(255,200,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .card-back::after {
+    content: "💀";
+    font-size: 32px;
+    filter: drop-shadow(0 0 10px rgba(255, 200, 0, 0.5));
+  }
+
+  /* COLOR PICKER */
+  #color-picker, #target-picker {
+    position: fixed; inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+  }
+  #color-picker.show, #target-picker.show { display: flex; }
+  #color-picker .panel, #target-picker .panel {
+    background: rgba(20,20,30,0.95);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    max-width: 90vw;
+  }
+  #color-picker h3, #target-picker h3 {
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+  #color-picker .colors {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  #color-picker .color-btn {
+    width: 100px; height: 100px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    transition: transform 0.2s;
+  }
+  #color-picker .color-btn:hover { transform: scale(1.1) rotate(-3deg); }
+  #target-picker .targets {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  #target-picker .target-btn {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: transform 0.2s;
+  }
+  #target-picker .target-btn:hover { transform: scale(1.1); }
+
+  /* TOAST / FEED */
+  #feed {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, calc(-50% - 110px));
+    pointer-events: none;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast {
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 14px;
+    animation: toast-in 0.4s, toast-out 0.4s 2s forwards;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .toast.big {
+    font-size: 24px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+  }
+  @keyframes toast-in {
+    from { transform: translateY(20px) scale(0.8); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes toast-out {
+    to { transform: translateY(-20px) scale(0.8); opacity: 0; }
+  }
+
+  /* DIRECTION INDICATOR */
+  #direction {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    width: 280px; height: 280px;
+    z-index: 1;
+  }
+  #direction svg {
+    width: 100%; height: 100%;
+    animation: rot 30s linear infinite;
+    opacity: 0.18;
+  }
+  #direction.reverse svg { animation-direction: reverse; }
+  @keyframes rot {
+    to { transform: rotate(360deg); }
+  }
+
+  /* GAME OVER */
+  #game-over {
+    position: fixed; inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(20px);
+  }
+  #game-over.show { display: flex; }
+  #game-over .panel {
+    background: rgba(20,20,30,0.9);
+    padding: 50px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    max-width: 400px;
+  }
+  #game-over h2 {
+    font-size: 48px;
+    background: linear-gradient(135deg, #ffcc00, #ff2e4a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 16px;
+  }
+  #game-over p { color: #aaa; margin-bottom: 30px; }
+  #game-over button {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    border: none;
+    border-radius: 100px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* CARD PLAY ANIMATION */
+  @keyframes play-anim {
+    0% { transform: scale(0.7) rotate(-15deg); opacity: 0; }
+    60% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .card.played { animation: play-anim 0.4s; }
+
+  /* CHAOS BURST */
+  @keyframes chaos {
+    0% { transform: scale(1); filter: hue-rotate(0deg) brightness(1); }
+    50% { transform: scale(1.04); filter: hue-rotate(180deg) brightness(1.3); }
+    100% { transform: scale(1); filter: hue-rotate(360deg) brightness(1); }
+  }
+  body.chaos { animation: chaos 0.6s; }
+
+  /* SOUND TOGGLE */
+  #sound-btn, #help-btn {
+    position: fixed;
+    top: 14px;
+    z-index: 40;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px;
+    padding: 8px 14px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  #sound-btn { right: 14px; }
+  #help-btn { left: 14px; }
+  #back-btn {
+    position: fixed; top: 14px; left: 14px; z-index: 41;
+    background: rgba(0,0,0,0.55); color: #fff;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px; padding: 8px 14px;
+    backdrop-filter: blur(10px);
+    font-size: 13px; font-weight: 700;
+    text-decoration: none;
+    font-family: inherit;
+  }
+  /* shift help button right of back button */
+  body.has-back #help-btn { left: 116px; }
+
+  /* HELP MODAL */
+  #help-modal {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(8px);
+  }
+  #help-modal.show { display: flex; }
+  #help-modal .panel {
+    background: rgba(20,20,30,0.95);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    max-width: 600px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  #help-modal h3 {
+    color: #ffcc00;
+    margin-bottom: 14px;
+    font-size: 22px;
+  }
+  #help-modal .card-help {
+    margin: 6px 0;
+    color: #ddd;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #help-modal .card-help b { color: #ffcc00; }
+  #help-modal hr {
+    margin: 14px 0;
+    border: none;
+    border-top: 1px solid #333;
+  }
+  #help-modal button {
+    margin-top: 16px;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #ff2e4a, #ffcc00);
+    color: #000;
+    border: none;
+    border-radius: 100px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* responsive */
+  @media (max-width: 760px) {
+    .card, .card-back { width: 60px; height: 88px; }
+    #draw-pile, #discard-pile, #draw-pile .card-back, #discard-pile .card { width: 60px; height: 88px; }
+    .card .num { font-size: 28px; }
+    .card .symbol { font-size: 22px; }
+    .card .emoji { font-size: 22px; }
+    .card .label { font-size: 7px; }
+    .card .corner { font-size: 9px; }
+    #player-hand .card { margin-left: -22px; }
+    .opponent .hand .card-back { width: 28px; height: 42px; margin-left: -16px; }
+    #op-left .hand .card-back, #op-right .hand .card-back { width: 42px; height: 28px; margin-top: -28px; margin-left: 0; }
+    #table-center { gap: 16px; }
+    #direction { width: 200px; height: 200px; }
+    #player-hand { min-height: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="title-screen">
+  <h1>CRAZY AHH<br>DIH CARDS 💀</h1>
+  <div class="sub">Crazy 8s × Uno × Pure Chaos</div>
+  <div class="tag">"this game broke my friendship" — every Reddit post</div>
+  <div class="rules">
+    Match by <b>color</b> or <b>number</b>. <b>8s</b> are wild (Crazy 8s rule).
+    Stack <b>+2s</b> on each other. <b>7s swap hands</b>, <b>0s rotate hands</b>.
+    Plus 15+ cursed fan-made cards from the Uno house-rule cinematic universe. Good luck.
+  </div>
+  <button onclick="startGame()">Deal Me In</button>
+</div>
+
+<a href="/" id="back-btn">← Zantana</a>
+<button id="sound-btn" onclick="toggleSound()">🔊 Sound</button>
+<button id="help-btn" onclick="showHelp()">? Cards</button>
+<script>document.body.classList.add('has-back');</script>
+
+<div id="game">
+  <div id="direction"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffcc00" stroke-width="2" stroke-dasharray="4 4"/><polygon points="85,50 75,45 75,55" fill="#ffcc00"/></svg></div>
+
+  <div id="op-top" class="opponent" data-pid="2">
+    <div class="name">Karen <span class="count">7</span></div>
+    <div class="hand"></div>
+  </div>
+  <div id="op-left" class="opponent" data-pid="1">
+    <div class="name">Trevor <span class="count">7</span></div>
+    <div class="hand"></div>
+  </div>
+  <div id="op-right" class="opponent" data-pid="3">
+    <div class="name">Beyoncé <span class="count">7</span></div>
+    <div class="hand"></div>
+  </div>
+
+  <div id="table-center">
+    <div id="draw-pile" onclick="playerDraw()">
+      <div class="card-back"></div>
+      <div class="count-badge">108</div>
+    </div>
+    <div id="discard-pile"></div>
+  </div>
+
+  <div id="feed"></div>
+
+  <div id="player-hand-wrap">
+    <div id="player-info">
+      <span class="you-badge">YOU <span id="my-count">7</span></span>
+      <button id="uno-btn" onclick="callUno()">UNO!</button>
+      <button id="pass-btn" onclick="passTurn()">Take draws</button>
+    </div>
+    <div id="player-hand"></div>
+  </div>
+</div>
+
+<div id="color-picker">
+  <div class="panel">
+    <h3>Pick a color 🎨</h3>
+    <div class="colors">
+      <button class="color-btn" style="background:var(--red)" onclick="pickColor('red')">RED</button>
+      <button class="color-btn" style="background:var(--yellow);color:#000" onclick="pickColor('yellow')">YELLOW</button>
+      <button class="color-btn" style="background:var(--green)" onclick="pickColor('green')">GREEN</button>
+      <button class="color-btn" style="background:var(--blue)" onclick="pickColor('blue')">BLUE</button>
+    </div>
+  </div>
+</div>
+
+<div id="target-picker">
+  <div class="panel">
+    <h3 id="target-title">Pick your victim 🎯</h3>
+    <div class="targets" id="target-buttons"></div>
+  </div>
+</div>
+
+<div id="game-over">
+  <div class="panel">
+    <h2 id="go-title">YOU WIN 🏆</h2>
+    <p id="go-msg"></p>
+    <button onclick="resetGame()">Play Again</button>
+  </div>
+</div>
+
+<div id="help-modal">
+  <div class="panel">
+    <h3>Standard Cards 🃏</h3>
+    <div class="card-help"><b>1-9</b> — match the top card by color or number.</div>
+    <div class="card-help"><b>0 (color)</b> — rotates ALL hands in play direction. Worth 20pts.</div>
+    <div class="card-help"><b>0 (RED — "Red Zero of Death")</b> — you draw 10 cards. Cannot win on it. Worth 50pts. Cursed.</div>
+    <div class="card-help"><b>7</b> — swap hands with any one player.</div>
+    <div class="card-help"><b>8 (Crazy 8)</b> — wild. Pick any color.</div>
+    <div class="card-help"><b>Skip / Reverse / +2</b> — Uno classics. +2s stack on each other or onto +4s.</div>
+    <div class="card-help"><b>Wild / Wild +4</b> — pick any color. +4 forces next player to draw 4.</div>
+    <hr>
+    <h3>Fan-Made Chaos 💀</h3>
+    <div class="card-help"><b>Skip Everyone</b> — all opponents skip, you go again.</div>
+    <div class="card-help"><b>Touch Grass</b> — skip your own turn (why would you tho).</div>
+    <div class="card-help"><b>Mirror</b> — reflect the next +2/+4/+25/+99 back at the sender.</div>
+    <div class="card-help"><b>Steal</b> — yoink a random card from any opponent.</div>
+    <div class="card-help"><b>Swap Hands</b> — trade your entire hand with anyone.</div>
+    <div class="card-help"><b>Dump Color</b> — choose a color, dump every card of it from your hand.</div>
+    <div class="card-help"><b>Wild +25</b> — pick a victim. They draw 25. Pray.</div>
+    <div class="card-help"><b>Wild +99</b> — almost certainly fatal.</div>
+    <div class="card-help"><b>Double Trouble</b> — play any matching card immediately after.</div>
+    <div class="card-help"><b>Reset</b> — every player draws back up to 7 cards.</div>
+    <div class="card-help"><b>Chaos</b> — all hands rotate clockwise. Anarchy.</div>
+    <div class="card-help"><b>Time Stop</b> — opponents skip 2 full turns.</div>
+    <div class="card-help"><b>F*** This Guy</b> — chosen player draws 5.</div>
+    <div class="card-help"><b>Reverse +4</b> — flip direction AND last attacker draws 4.</div>
+    <button onclick="hideHelp()">got it</button>
+  </div>
+</div>
+
+<script>
+//////////////////////////////////////
+// CONSTANTS
+//////////////////////////////////////
+const COLORS = ['red', 'yellow', 'green', 'blue'];
+const PLAYERS = [
+  { id: 0, name: 'You',     isAI: false },
+  { id: 1, name: 'Trevor',  isAI: true, personality: 'aggressive', wrapEl: '#op-left',  handEl: '#op-left .hand',  countEl: '#op-left .count' },
+  { id: 2, name: 'Karen',   isAI: true, personality: 'chaotic',    wrapEl: '#op-top',   handEl: '#op-top .hand',   countEl: '#op-top .count' },
+  { id: 3, name: 'Beyoncé', isAI: true, personality: 'strategic',  wrapEl: '#op-right', handEl: '#op-right .hand', countEl: '#op-right .count' },
+];
+
+//////////////////////////////////////
+// DECK
+//////////////////////////////////////
+let _id = 0;
+const c = (color, type, value, label, emoji) => ({ id: _id++, color, type, value, label, emoji });
+
+function makeDeck() {
+  _id = 0;
+  const d = [];
+  for (const col of COLORS) {
+    d.push(c(col, 'num', 0, '0'));
+    for (let n = 1; n <= 9; n++) {
+      d.push(c(col, 'num', n, String(n)));
+      d.push(c(col, 'num', n, String(n)));
+    }
+    d.push(c(col, 'skip', null, 'SKIP', '⊘')); d.push(c(col, 'skip', null, 'SKIP', '⊘'));
+    d.push(c(col, 'rev',  null, 'REV',  '⇄')); d.push(c(col, 'rev',  null, 'REV',  '⇄'));
+    d.push(c(col, 'd2',   null, '+2',   '+2')); d.push(c(col, 'd2',   null, '+2',   '+2'));
+  }
+  for (let i = 0; i < 4; i++) {
+    d.push(c('wild', 'wild', null, 'WILD', '★'));
+    d.push(c('wild', 'wd4',  null, '+4',   '+4'));
+  }
+  // Crazy / fan-made
+  d.push(c('crazy', 'skipall', null, 'SKIP ALL', '⊝'));
+  d.push(c('crazy', 'skipall', null, 'SKIP ALL', '⊝'));
+  d.push(c('crazy', 'touchgrass', null, 'TOUCH GRASS', '🌱'));
+  d.push(c('crazy', 'mirror', null, 'MIRROR', '🪞'));
+  d.push(c('crazy', 'mirror', null, 'MIRROR', '🪞'));
+  d.push(c('crazy', 'steal', null, 'STEAL', '🦝'));
+  d.push(c('crazy', 'steal', null, 'STEAL', '🦝'));
+  d.push(c('crazy', 'swap', null, 'SWAP', '🔄'));
+  d.push(c('crazy', 'swap', null, 'SWAP', '🔄'));
+  d.push(c('crazy', 'dumpcolor', null, 'DUMP COLOR', '🗑️'));
+  d.push(c('crazy', 'd25', null, '+25', '💀'));
+  d.push(c('crazy', 'd99', null, '+99', '☠️'));
+  d.push(c('crazy', 'double', null, 'DOUBLE', '✌️'));
+  d.push(c('crazy', 'double', null, 'DOUBLE', '✌️'));
+  d.push(c('crazy', 'reset', null, 'RESET', '↻'));
+  d.push(c('crazy', 'chaos', null, 'CHAOS', '🌀'));
+  d.push(c('crazy', 'timestop', null, 'TIME STOP', '⏱'));
+  d.push(c('crazy', 'fthisguy', null, 'F GUY', '🖕'));
+  d.push(c('crazy', 'fthisguy', null, 'F GUY', '🖕'));
+  d.push(c('crazy', 'revd4', null, 'REV+4', '⇄+4'));
+  return d;
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+//////////////////////////////////////
+// STATE
+//////////////////////////////////////
+let state = null;
+let pending = null;     // { handIdx, card, needsColor, needsTarget, color, targetIdx }
+let soundOn = true;
+let aiTimer = null;
+
+function freshState() {
+  return {
+    deck: shuffle(makeDeck()),
+    discard: [],
+    hands: [[], [], [], []],
+    turn: 0,
+    direction: 1,
+    activeColor: null,
+    drawPenalty: 0,
+    drawType: null,        // 'd2' | 'd4' | 'd25' | 'd99'
+    lastAttacker: null,
+    saidUno: [false, false, false, false],
+    over: false,
+    extraTurn: false,      // true when player just played a 'double' or 'skipall'
+  };
+}
+
+//////////////////////////////////////
+// INIT
+//////////////////////////////////////
+function startGame() {
+  document.getElementById('title-screen').classList.add('hide');
+  resetGame();
+}
+
+function resetGame() {
+  if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+  pending = null;
+  hideColorPicker(); hideTargetPicker();
+  document.getElementById('game-over').classList.remove('show');
+  state = freshState();
+  for (let i = 0; i < 7; i++)
+    for (let p = 0; p < 4; p++) state.hands[p].push(state.deck.pop());
+
+  // First discard must be a numeric, non-zero, non-eight, non-seven card to keep it simple
+  let first;
+  const stash = [];
+  while (state.deck.length) {
+    first = state.deck.pop();
+    if (first.type === 'num' && first.value !== 0 && first.value !== 7 && first.value !== 8) break;
+    stash.push(first);
+    first = null;
+  }
+  if (!first) first = stash.pop();
+  while (stash.length) state.deck.push(stash.pop());
+  shuffle(state.deck);
+  state.discard.push(first);
+  state.activeColor = first.color;
+
+  render();
+  feed("Game on. You're up 🎴", 'big');
+}
+
+//////////////////////////////////////
+// RENDER
+//////////////////////////////////////
+function render() {
+  // Player hand
+  const myHand = document.getElementById('player-hand');
+  myHand.innerHTML = '';
+  state.hands[0].forEach((card, i) => {
+    const el = renderCard(card);
+    el.onclick = () => tryPlay(i);
+    const myTurn = state.turn === 0 && !state.over;
+    if (myTurn) {
+      el.classList.toggle('playable', isPlayable(card, 0));
+      el.classList.toggle('unplayable', !isPlayable(card, 0));
+    }
+    myHand.appendChild(el);
+  });
+
+  // Discard
+  const dp = document.getElementById('discard-pile');
+  dp.innerHTML = '';
+  if (state.discard.length) {
+    const top = state.discard[state.discard.length - 1];
+    let display = top;
+    if ((top.color === 'wild' || top.color === 'crazy') && state.activeColor && COLORS.includes(state.activeColor)) {
+      display = { ...top, color: state.activeColor };
+    }
+    const el = renderCard(display);
+    el.classList.add('played');
+    dp.appendChild(el);
+  }
+
+  // Draw count
+  document.querySelector('#draw-pile .count-badge').textContent = state.deck.length;
+
+  // Opponents
+  for (let p = 1; p <= 3; p++) {
+    const pl = PLAYERS[p];
+    document.querySelector(pl.countEl).textContent = state.hands[p].length;
+    const handEl = document.querySelector(pl.handEl);
+    handEl.innerHTML = '';
+    const showCount = Math.min(state.hands[p].length, 7);
+    for (let i = 0; i < showCount; i++) {
+      const back = document.createElement('div');
+      back.className = 'card-back';
+      handEl.appendChild(back);
+    }
+  }
+
+  // My count
+  document.getElementById('my-count').textContent = state.hands[0].length;
+
+  // Active highlight
+  document.querySelectorAll('.opponent').forEach(el => el.classList.remove('active'));
+  document.getElementById('player-info').classList.toggle('active', state.turn === 0);
+  if (state.turn !== 0) document.querySelector(PLAYERS[state.turn].wrapEl).classList.add('active');
+
+  // UNO btn
+  const unoBtn = document.getElementById('uno-btn');
+  unoBtn.classList.toggle('show', state.hands[0].length === 2 && state.turn === 0 && !state.saidUno[0]);
+
+  // Pass / take-draws btn
+  const passBtn = document.getElementById('pass-btn');
+  passBtn.classList.toggle('show', state.turn === 0 && state.drawPenalty > 0 && !canStackPenalty(0));
+  passBtn.textContent = state.drawPenalty > 0 ? `Take ${state.drawPenalty}` : 'Pass';
+
+  // Direction
+  document.getElementById('direction').classList.toggle('reverse', state.direction === -1);
+}
+
+function renderCard(card) {
+  const el = document.createElement('div');
+  el.className = 'card ' + card.color;
+  el.dataset.cardId = card.id;
+  if (card.color === 'crazy') el.dataset.ctype = card.type;
+  const center = document.createElement('div');
+  center.className = 'center';
+
+  if (card.type === 'num') {
+    center.innerHTML = `<div class="num">${card.value}</div>`;
+    el.innerHTML = `<div class="corner tl">${card.value}</div><div class="corner br">${card.value}</div>`;
+  } else if (card.type === 'wild') {
+    center.innerHTML = `<div class="emoji">★</div><div class="label">WILD</div>`;
+    el.innerHTML = `<div class="corner tl">★</div><div class="corner br">★</div>`;
+  } else if (card.type === 'wd4') {
+    center.innerHTML = `<div class="emoji">+4</div><div class="label">WILD</div>`;
+    el.innerHTML = `<div class="corner tl">+4</div><div class="corner br">+4</div>`;
+  } else if (card.type === 'skip') {
+    center.innerHTML = `<div class="symbol">⊘</div>`;
+    el.innerHTML = `<div class="corner tl">⊘</div><div class="corner br">⊘</div>`;
+  } else if (card.type === 'rev') {
+    center.innerHTML = `<div class="symbol">⇄</div>`;
+    el.innerHTML = `<div class="corner tl">⇄</div><div class="corner br">⇄</div>`;
+  } else if (card.type === 'd2') {
+    center.innerHTML = `<div class="symbol">+2</div>`;
+    el.innerHTML = `<div class="corner tl">+2</div><div class="corner br">+2</div>`;
+  } else {
+    center.innerHTML = `<div class="emoji">${card.emoji}</div><div class="label">${card.label}</div>`;
+    el.innerHTML = `<div class="corner tl">${card.emoji}</div><div class="corner br">${card.emoji}</div>`;
+  }
+  el.appendChild(center);
+  return el;
+}
+
+//////////////////////////////////////
+// PLAY VALIDATION
+//////////////////////////////////////
+function topCard() { return state.discard[state.discard.length - 1]; }
+
+// Can `card` be played by playerIdx given current state?
+function isPlayable(card, playerIdx) {
+  // Pending draw stacking
+  if (state.drawPenalty > 0) {
+    if (state.drawType === 'd2') {
+      return card.type === 'd2' || card.type === 'wd4' || card.type === 'mirror';
+    }
+    if (state.drawType === 'd4') {
+      return card.type === 'wd4' || card.type === 'mirror' || card.type === 'revd4';
+    }
+    if (state.drawType === 'd25' || state.drawType === 'd99') {
+      return card.type === 'mirror';
+    }
+    return false;
+  }
+
+  // Wild always playable
+  if (card.color === 'wild') return true;
+  // Crazy cards always playable
+  if (card.color === 'crazy') return true;
+  // 8 = wild (Crazy 8s)
+  if (card.type === 'num' && card.value === 8) return true;
+
+  // Match color
+  if (card.color === state.activeColor) return true;
+  const top = topCard();
+  // Match number
+  if (card.type === 'num' && top.type === 'num' && card.value === top.value) return true;
+  // Match special type (skip on skip, etc.)
+  if (card.type !== 'num' && card.type === top.type) return true;
+  return false;
+}
+
+function canStackPenalty(playerIdx) {
+  return state.hands[playerIdx].some(card => isPlayable(card, playerIdx));
+}
+
+function needsColor(card) {
+  return card.type === 'wild' || card.type === 'wd4' || card.type === 'dumpcolor' ||
+    (card.type === 'num' && card.value === 8) ||
+    // mirror with no penalty needs a color (reset color)
+    (card.type === 'mirror' && state.drawPenalty === 0) ||
+    // Crazy attack cards need a color too (since their visual is dark)
+    ['d25', 'd99', 'fthisguy', 'steal', 'swap', 'skipall', 'touchgrass', 'reset', 'chaos', 'timestop', 'double', 'revd4'].includes(card.type);
+}
+
+function needsTarget(card) {
+  return ['steal', 'swap', 'fthisguy', 'd25', 'd99'].includes(card.type) ||
+    (card.type === 'num' && card.value === 7);
+}
+
+//////////////////////////////////////
+// PLAYER ACTIONS
+//////////////////////////////////////
+function tryPlay(handIdx) {
+  if (state.turn !== 0 || state.over) return;
+  const card = state.hands[0][handIdx];
+  if (!isPlayable(card, 0)) {
+    feed("Can't play that 🚫");
+    return;
+  }
+  pending = { handIdx, card, needsColor: needsColor(card), needsTarget: needsTarget(card) };
+  if (pending.needsTarget) {
+    showTargetPicker(card);
+  } else if (pending.needsColor) {
+    showColorPicker();
+  } else {
+    finalizePlay();
+  }
+}
+
+function pickColor(color) {
+  hideColorPicker();
+  if (!pending) return;
+  pending.color = color;
+  if (pending.needsTarget && pending.targetIdx == null) {
+    showTargetPicker(pending.card);
+    return;
+  }
+  finalizePlay();
+}
+
+function pickTarget(targetIdx) {
+  hideTargetPicker();
+  if (!pending) return;
+  pending.targetIdx = targetIdx;
+  if (pending.needsColor && !pending.color) {
+    showColorPicker();
+    return;
+  }
+  finalizePlay();
+}
+
+function finalizePlay() {
+  const p = pending;
+  pending = null;
+  doPlay(0, p.handIdx, p.card, p.color, p.targetIdx);
+}
+
+function showColorPicker() { document.getElementById('color-picker').classList.add('show'); }
+function hideColorPicker() { document.getElementById('color-picker').classList.remove('show'); }
+
+function showTargetPicker(card) {
+  const titles = {
+    steal: 'Steal from who? 🦝',
+    swap: 'Swap hands with? 🔄',
+    fthisguy: 'F*** which guy? 🖕',
+    d25: 'Drop +25 on who? 💀',
+    d99: 'Drop +99 on who? ☠️',
+  };
+  const title = card.type === 'num' && card.value === 7 ? 'Swap with who? (7)' : (titles[card.type] || 'Pick a victim');
+  document.getElementById('target-title').textContent = title;
+  const buttons = document.getElementById('target-buttons');
+  buttons.innerHTML = '';
+  for (let i = 1; i <= 3; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'target-btn';
+    btn.textContent = `${PLAYERS[i].name} (${state.hands[i].length})`;
+    btn.onclick = () => pickTarget(i);
+    buttons.appendChild(btn);
+  }
+  document.getElementById('target-picker').classList.add('show');
+}
+function hideTargetPicker() { document.getElementById('target-picker').classList.remove('show'); }
+
+function callUno() {
+  state.saidUno[0] = true;
+  feed("UNO! 🗣️", 'big');
+  beep(880, 0.12);
+  render();
+}
+
+function passTurn() {
+  if (state.turn !== 0 || state.drawPenalty <= 0) return;
+  drawCards(0, state.drawPenalty);
+  feed(`You drew ${state.drawPenalty} 😩`);
+  state.drawPenalty = 0;
+  state.drawType = null;
+  state.lastAttacker = null;
+  advanceTurn();
+  render();
+  scheduleAI();
+}
+
+function playerDraw() {
+  if (state.turn !== 0 || state.over) return;
+  if (state.drawPenalty > 0) { passTurn(); return; }
+  drawCards(0, 1);
+  feed("Drew a card 🎴");
+  beep(330, 0.06);
+  // After drawing one, check if it's playable; auto-prompt to play
+  const drawn = state.hands[0][state.hands[0].length - 1];
+  render();
+  if (!isPlayable(drawn, 0)) {
+    // No play available; pass turn
+    advanceTurn();
+    render();
+    scheduleAI();
+  }
+  // If playable, leave it to the player to play it (or click draw again? Standard rule = end turn)
+  // We'll end turn anyway after 1.5s if they don't play
+  else {
+    feed(`Drew ${cardName(drawn)} — play or pass`);
+    setTimeout(() => {
+      if (state.turn === 0 && state.hands[0].includes(drawn) && !pending) {
+        advanceTurn();
+        render();
+        scheduleAI();
+      }
+    }, 2500);
+  }
+}
+
+function cardName(card) {
+  if (card.type === 'num') return `${card.color} ${card.value}`;
+  return card.label;
+}
+
+//////////////////////////////////////
+// PLAY EXECUTION
+//////////////////////////////////////
+function doPlay(playerIdx, handIdx, card, chosenColor, targetIdx) {
+  // Move card to discard
+  state.hands[playerIdx].splice(handIdx, 1);
+  state.discard.push(card);
+
+  // Set active color
+  if (chosenColor) state.activeColor = chosenColor;
+  else if (COLORS.includes(card.color)) state.activeColor = card.color;
+  // Crazy cards without explicit color: pick a sensible default
+  else if (card.color === 'crazy' && !chosenColor) {
+    // Will be set inside applyEffect for some cards; default: keep current
+  }
+
+  // Reset uno-said if hand grew
+  if (state.hands[playerIdx].length > 1) state.saidUno[playerIdx] = false;
+
+  // UNO penalty check
+  if (state.hands[playerIdx].length === 1) {
+    if (PLAYERS[playerIdx].isAI) {
+      // AI sometimes "forgets" UNO (15% chance)
+      if (Math.random() < 0.85) {
+        state.saidUno[playerIdx] = true;
+        feed(`${PLAYERS[playerIdx].name}: UNO! 🗣️`);
+      } else {
+        feed(`${PLAYERS[playerIdx].name} forgot UNO! +2 🤡`);
+        drawCards(playerIdx, 2);
+      }
+    } else if (!state.saidUno[0]) {
+      feed("You forgot UNO! +2 🤡");
+      drawCards(0, 2);
+    }
+  }
+
+  beep(440 + Math.random() * 200, 0.05);
+
+  // Win check
+  if (state.hands[playerIdx].length === 0) {
+    state.over = true;
+    showGameOver(playerIdx);
+    render();
+    return;
+  }
+
+  // Apply effect
+  state.extraTurn = false;
+  applyEffect(playerIdx, card, chosenColor, targetIdx);
+  render();
+
+  // Continue
+  if (state.over) return;
+  if (state.turn === 0) return; // Player's turn (or extra turn)
+  scheduleAI();
+}
+
+function scheduleAI(delay = 850) {
+  if (aiTimer) clearTimeout(aiTimer);
+  aiTimer = setTimeout(() => { aiTimer = null; aiTurn(); }, delay);
+}
+
+function applyEffect(playerIdx, card, chosenColor, targetIdx) {
+  const next = (playerIdx + state.direction + 4) % 4;
+
+  switch (card.type) {
+    case 'num': {
+      if (card.value === 0) {
+        if (card.color === 'red') {
+          // Red Zero of Death — playerIdx draws 10
+          drawCards(playerIdx, 10);
+          feed(`${PLAYERS[playerIdx].name} hit RED ZERO OF DEATH (+10) 💀`, 'big');
+          flashChaos();
+        } else {
+          rotateHands(state.direction);
+          feed(`0 — Hands rotate! 🔄`);
+          flashChaos();
+        }
+        advanceTurn();
+      } else if (card.value === 7) {
+        // Swap hands with chosen player
+        const t = (targetIdx != null) ? targetIdx : aiPickSwapTarget(playerIdx);
+        const tmp = state.hands[playerIdx]; state.hands[playerIdx] = state.hands[t]; state.hands[t] = tmp;
+        feed(`${PLAYERS[playerIdx].name} swapped with ${PLAYERS[t].name} 🔄`);
+        advanceTurn();
+      } else {
+        advanceTurn();
+      }
+      break;
+    }
+    case 'skip':
+      feed(`${PLAYERS[next].name} skipped ⊘`);
+      advanceTurn(); advanceTurn();
+      break;
+    case 'rev':
+      state.direction *= -1;
+      feed("Reversed ⇄");
+      advanceTurn();
+      break;
+    case 'd2':
+      state.drawPenalty += 2;
+      state.drawType = 'd2';
+      state.lastAttacker = playerIdx;
+      feed(`+2 stacked → ${state.drawPenalty}`);
+      advanceTurn();
+      break;
+    case 'wild':
+      feed(`Color → ${(chosenColor || state.activeColor).toUpperCase()}`);
+      advanceTurn();
+      break;
+    case 'wd4':
+      state.drawPenalty += 4;
+      state.drawType = 'd4';
+      state.lastAttacker = playerIdx;
+      feed(`+4! Color → ${(chosenColor || state.activeColor).toUpperCase()}`);
+      advanceTurn();
+      break;
+    case 'skipall':
+      feed(`${PLAYERS[playerIdx].name} SKIPPED EVERYONE 💥`, 'big');
+      flashChaos();
+      // turn stays with playerIdx — they play again
+      state.extraTurn = true;
+      break;
+    case 'touchgrass':
+      feed(`${PLAYERS[playerIdx].name} touched grass 🌱`);
+      advanceTurn(); advanceTurn();
+      break;
+    case 'mirror':
+      if (state.drawPenalty > 0 && state.lastAttacker != null && state.lastAttacker !== playerIdx) {
+        const atk = state.lastAttacker;
+        const amt = state.drawPenalty;
+        drawCards(atk, amt);
+        feed(`MIRROR! ${PLAYERS[atk].name} draws ${amt} 🪞`);
+        state.drawPenalty = 0; state.drawType = null; state.lastAttacker = null;
+        advanceTurn();
+      } else {
+        feed(`Mirror played → color ${(chosenColor || state.activeColor).toUpperCase()} 🪞`);
+        advanceTurn();
+      }
+      break;
+    case 'steal': {
+      const t = targetIdx;
+      if (t != null && state.hands[t].length > 0) {
+        const idx = Math.floor(Math.random() * state.hands[t].length);
+        const stolen = state.hands[t].splice(idx, 1)[0];
+        state.hands[playerIdx].push(stolen);
+        feed(`${PLAYERS[playerIdx].name} stole from ${PLAYERS[t].name} 🦝`);
+      }
+      advanceTurn();
+      break;
+    }
+    case 'swap': {
+      const t = targetIdx;
+      const tmp = state.hands[playerIdx]; state.hands[playerIdx] = state.hands[t]; state.hands[t] = tmp;
+      feed(`${PLAYERS[playerIdx].name} swapped hands with ${PLAYERS[t].name} 🔄`);
+      flashChaos();
+      advanceTurn();
+      break;
+    }
+    case 'dumpcolor': {
+      const colorToDump = chosenColor;
+      const before = state.hands[playerIdx].length;
+      state.hands[playerIdx] = state.hands[playerIdx].filter(card => card.color !== colorToDump);
+      const dumped = before - state.hands[playerIdx].length;
+      feed(`${PLAYERS[playerIdx].name} dumped ${dumped} ${colorToDump} 🗑️`);
+      advanceTurn();
+      break;
+    }
+    case 'd25':
+      drawCards(targetIdx, 25);
+      feed(`${PLAYERS[targetIdx].name} drew 25!! 💀💀`, 'big');
+      flashChaos();
+      advanceTurn();
+      break;
+    case 'd99':
+      drawCards(targetIdx, 99);
+      feed(`${PLAYERS[targetIdx].name} drew NINETY NINE ☠️☠️`, 'big');
+      flashChaos();
+      advanceTurn();
+      break;
+    case 'double':
+      feed(`${PLAYERS[playerIdx].name} got DOUBLE TROUBLE ✌️ — go again`);
+      state.extraTurn = true;
+      // Same player goes again
+      if (PLAYERS[playerIdx].isAI) {
+        // Force AI to play another card immediately if possible
+        scheduleAI(600);
+      }
+      break;
+    case 'reset':
+      for (let i = 0; i < 4; i++) {
+        while (state.hands[i].length < 7) {
+          if (state.deck.length === 0) reshuffle();
+          if (state.deck.length === 0) break;
+          state.hands[i].push(state.deck.pop());
+        }
+      }
+      feed("RESET — everyone back to 7 ↻", 'big');
+      flashChaos();
+      advanceTurn();
+      break;
+    case 'chaos':
+      rotateHands(1);
+      feed("CHAOS — hands rotate clockwise 🌀", 'big');
+      flashChaos();
+      advanceTurn();
+      break;
+    case 'timestop':
+      feed("TIME STOP — opponents skip 2 turns ⏱", 'big');
+      // Skip the next 3 players' turns (so it loops back to playerIdx)
+      advanceTurn(); advanceTurn(); advanceTurn(); advanceTurn();
+      break;
+    case 'fthisguy':
+      drawCards(targetIdx, 5);
+      feed(`F*** ${PLAYERS[targetIdx].name}! +5 🖕`);
+      advanceTurn();
+      break;
+    case 'revd4':
+      state.direction *= -1;
+      const victim = state.lastAttacker != null ? state.lastAttacker : next;
+      drawCards(victim, 4);
+      feed(`REV+4 → ${PLAYERS[victim].name} draws 4 ⇄`);
+      advanceTurn();
+      break;
+    default:
+      advanceTurn();
+  }
+}
+
+//////////////////////////////////////
+// HELPERS
+//////////////////////////////////////
+function advanceTurn() {
+  state.turn = (state.turn + state.direction + 4) % 4;
+}
+
+function drawCards(playerIdx, n) {
+  for (let i = 0; i < n; i++) {
+    if (state.deck.length === 0) reshuffle();
+    if (state.deck.length === 0) break;
+    state.hands[playerIdx].push(state.deck.pop());
+  }
+  if (state.hands[playerIdx].length > 1) state.saidUno[playerIdx] = false;
+}
+
+function reshuffle() {
+  if (state.discard.length <= 1) return;
+  const top = state.discard.pop();
+  state.deck = shuffle(state.discard);
+  state.discard = [top];
+  feed("Reshuffled deck 🔀");
+}
+
+function rotateHands(dir) {
+  if (dir === 1) {
+    const last = state.hands[3];
+    state.hands[3] = state.hands[2];
+    state.hands[2] = state.hands[1];
+    state.hands[1] = state.hands[0];
+    state.hands[0] = last;
+  } else {
+    const first = state.hands[0];
+    state.hands[0] = state.hands[1];
+    state.hands[1] = state.hands[2];
+    state.hands[2] = state.hands[3];
+    state.hands[3] = first;
+  }
+}
+
+//////////////////////////////////////
+// AI
+//////////////////////////////////////
+function aiTurn() {
+  if (state.over || state.turn === 0) return;
+  const p = state.turn;
+  const hand = state.hands[p];
+
+  // Pending penalty
+  if (state.drawPenalty > 0) {
+    const stackable = hand.findIndex(card => isPlayable(card, p));
+    if (stackable >= 0) {
+      const card = hand[stackable];
+      const cc = needsColor(card) ? aiPickColor(p) : null;
+      const tt = needsTarget(card) ? aiPickTarget(p, card) : null;
+      doPlay(p, stackable, card, cc, tt);
+    } else {
+      drawCards(p, state.drawPenalty);
+      feed(`${PLAYERS[p].name} drew ${state.drawPenalty} 😬`);
+      state.drawPenalty = 0; state.drawType = null; state.lastAttacker = null;
+      advanceTurn();
+      render();
+      if (state.turn !== 0 && !state.over) scheduleAI();
+    }
+    return;
+  }
+
+  // Normal turn
+  const playable = hand.map((card, i) => ({ card, i })).filter(x => isPlayable(x.card, p));
+  if (playable.length === 0) {
+    drawCards(p, 1);
+    const newCard = hand[hand.length - 1];
+    feed(`${PLAYERS[p].name} drew a card`);
+    if (isPlayable(newCard, p) && Math.random() < 0.7) {
+      const cc = needsColor(newCard) ? aiPickColor(p) : null;
+      const tt = needsTarget(newCard) ? aiPickTarget(p, newCard) : null;
+      doPlay(p, hand.length - 1, newCard, cc, tt);
+    } else {
+      advanceTurn();
+      render();
+      if (state.turn !== 0 && !state.over) scheduleAI();
+    }
+    return;
+  }
+
+  const personality = PLAYERS[p].personality;
+  const scored = playable.map(({ card, i }) => ({ card, i, s: scoreCard(card, p, personality) }));
+  scored.sort((a, b) => b.s - a.s);
+  const choice = scored[0];
+
+  const cc = needsColor(choice.card) ? aiPickColor(p) : null;
+  const tt = needsTarget(choice.card) ? aiPickTarget(p, choice.card) : null;
+  doPlay(p, choice.i, choice.card, cc, tt);
+}
+
+function scoreCard(card, p, personality) {
+  let s = 0;
+  if (card.type === 'num') s = 1;
+  else if (card.type === 'skip' || card.type === 'rev' || card.type === 'd2') s = 5;
+  else if (card.type === 'wild') s = 3;
+  else if (card.type === 'wd4') s = 8;
+  else if (card.color === 'crazy') s = 7;
+
+  // Color matching: prefer playing colors we have many of (don't waste off-colors)
+  if (COLORS.includes(card.color)) {
+    const sameColor = state.hands[p].filter(x => x.color === card.color).length;
+    s += sameColor * 0.3;
+  }
+
+  if (personality === 'aggressive') {
+    if (['d2','wd4','d25','d99','fthisguy','skip','skipall','revd4'].includes(card.type)) s += 5;
+  }
+  if (personality === 'chaotic') {
+    if (card.color === 'crazy') s += 4;
+    if (['chaos','reset','swap','dumpcolor'].includes(card.type)) s += 6;
+  }
+  if (personality === 'strategic') {
+    if (card.type === 'wild' || card.type === 'wd4') s -= 2;
+    const minOpp = Math.min(...state.hands.map((h, i) => i === p ? Infinity : h.length));
+    if (minOpp <= 2 && ['d2','wd4','d25','d99','fthisguy','steal','swap','timestop','skipall'].includes(card.type)) s += 8;
+  }
+
+  if (state.hands[p].length <= 3 && (card.type === 'wd4' || card.color === 'crazy')) s += 3;
+  // Always great to dump 0/Red zero (forces draw on self though, careful)
+  if (card.type === 'num' && card.value === 0 && card.color === 'red') s -= 3;
+  return s + Math.random() * 0.5;
+}
+
+function aiPickColor(p) {
+  const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+  for (const card of state.hands[p]) if (counts[card.color] != null) counts[card.color]++;
+  let best = 'red', max = -1;
+  for (const k of COLORS) if (counts[k] > max) { max = counts[k]; best = k; }
+  return best;
+}
+
+function aiPickTarget(p, card) {
+  // Default: target weakest opponent
+  let target = -1, min = Infinity;
+  for (let i = 0; i < 4; i++) {
+    if (i === p) continue;
+    if (state.hands[i].length < min) { min = state.hands[i].length; target = i; }
+  }
+  if (card.type === 'swap') {
+    // Swap with player with FEWEST cards (gives us small hand)
+    if (state.hands[p].length > min) return target;
+    // Else swap with player who has most cards, only if it helps
+    let mostI = -1, most = -1;
+    for (let i = 0; i < 4; i++) {
+      if (i === p) continue;
+      if (state.hands[i].length > most) { most = state.hands[i].length; mostI = i; }
+    }
+    return mostI >= 0 ? mostI : 1;
+  }
+  return target >= 0 ? target : 1;
+}
+
+function aiPickSwapTarget(p) {
+  // For 7s — swap with player with fewest cards
+  let target = -1, min = Infinity;
+  for (let i = 0; i < 4; i++) {
+    if (i === p) continue;
+    if (state.hands[i].length < min) { min = state.hands[i].length; target = i; }
+  }
+  return target >= 0 ? target : ((p + 1) % 4);
+}
+
+//////////////////////////////////////
+// FEED / EFFECTS
+//////////////////////////////////////
+function feed(text, kind) {
+  const feedEl = document.getElementById('feed');
+  const t = document.createElement('div');
+  t.className = 'toast' + (kind === 'big' ? ' big' : '');
+  t.textContent = text;
+  feedEl.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+function flashChaos() {
+  document.body.classList.remove('chaos');
+  void document.body.offsetWidth;
+  document.body.classList.add('chaos');
+}
+
+//////////////////////////////////////
+// SOUND
+//////////////////////////////////////
+let audioCtx = null;
+function beep(freq = 440, duration = 0.1) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'square';
+    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sound-btn').textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+}
+
+function showHelp() { document.getElementById('help-modal').classList.add('show'); }
+function hideHelp() { document.getElementById('help-modal').classList.remove('show'); }
+
+function showGameOver(winnerIdx) {
+  const titleEl = document.getElementById('go-title');
+  const msgEl = document.getElementById('go-msg');
+  if (winnerIdx === 0) {
+    titleEl.textContent = "YOU WIN 🏆";
+    msgEl.textContent = "You absolute legend.";
+    beep(880, 0.15); setTimeout(() => beep(1100, 0.15), 150); setTimeout(() => beep(1320, 0.25), 300);
+  } else {
+    titleEl.textContent = `${PLAYERS[winnerIdx].name.toUpperCase()} WINS 😭`;
+    const taunts = ["Skill issue.", "Touch grass.", "Maybe next time, champ.", "L + ratio + you fell off.", "Cooked."];
+    msgEl.textContent = taunts[Math.floor(Math.random() * taunts.length)];
+    beep(220, 0.4);
+  }
+  document.getElementById('game-over').classList.add('show');
+}
+</script>
+</body>
+</html>
