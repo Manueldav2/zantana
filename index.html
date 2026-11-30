@@ -435,7 +435,7 @@
   .cz-card .cz-corner { position: absolute; font-size: 11px; font-weight: 800; color: rgba(255,255,255,0.95); text-shadow: 1px 1px 0 rgba(0,0,0,0.4); z-index: 2; line-height: 1; }
   .cz-card .cz-corner.tl { top: 6px; left: 8px; }
   .cz-card .cz-corner.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
-  .cards-phone { padding: 70px 0 0; min-height: 100vh; display: flex; flex-direction: column; }
+  .cards-phone { padding: 70px 0 0; min-height: 100dvh; display: flex; flex-direction: column; }
   .cards-phone .phone-status { padding: 0 16px 12px; text-align: center; }
   .cards-phone .phone-status .badge { display: inline-block; background: rgba(255,255,255,0.06); color: var(--ink-dim); padding: 8px 16px; border-radius: 100px; font-weight: 800; font-size: 13px; border: 1px solid var(--line); }
   .cards-phone .phone-status .badge.you { background: linear-gradient(135deg, #ffcc00, #ff2e4a); color: #000; box-shadow: 0 0 30px rgba(255,200,0,0.4); animation: pulse-soft2 1.5s infinite; }
@@ -912,6 +912,7 @@ let viewState = null;
 let timerHandle = null;
 let lastFinalPid = null;
 let lastPlayerSig = '';
+let lastRehello = 0;
 // Only touch the DOM when the screen's markup changed: rebuilding it on every timer tick replays
 // the CSS entry animations (fade-in, wordmark wobble, feed toasts), which is what made screens flash.
 let lastAppKey = null, lastScreen = null;
@@ -958,7 +959,7 @@ function toast(msg){
 }
 
 function leaveGame(){
-  const isMidGame = !!(hostState && hostState.phase !== 'lobby' && hostState.phase !== 'final') || (viewState && ['answering','voting','reveal'].includes(viewState.phase));
+  const isMidGame = !!(hostState && hostState.phase !== 'lobby' && hostState.phase !== 'final') || (viewState && viewState.phase && !['lobby','final'].includes(viewState.phase));
   if(isMidGame && !confirm('Leave the game?')) return;
   try { if(channel){ channel.end(); } } catch{}
   try { if(_tickWorker){ _tickWorker.postMessage('stop'); } } catch{}
@@ -1091,6 +1092,8 @@ function ensureHostChannel(){
   channel = makeChannel();
   channel.on('hello', payload => {
     const { id, name } = payload;
+    // ids get rendered into data- attributes on every phone; only accept the UUID/bot shape
+    if(typeof id !== 'string' || !/^[\w-]{1,40}$/.test(id)) return;
     if(!hostState.players[id]){
       const color = COLORS[Object.keys(hostState.players).length % COLORS.length];
       hostState.players[id] = { name: String(name||'').slice(0,20), score: 0, color };
@@ -1106,6 +1109,7 @@ function ensureHostChannel(){
     const p = hostState.prompts.find(x=>x.id===payload.promptId);
     if(!p) return;
     if(!p.a.includes(payload.pid)) return;
+    if((p.ans[payload.pid]||'').trim()) return; // first answer wins: a re-send from a stale state must not overwrite it
     p.ans[payload.pid] = String(payload.text||'').slice(0,140);
     broadcastState();
     if(allAnswersIn()){ startVoting(); }
@@ -1204,6 +1208,8 @@ function ensureHostChannel(){
 
 function broadcastState(){
   if(!channel) return;
+  // In cards mode the full state holds every hand and the deck; publish the public version instead
+  if(hostState.phase === 'cards_play' && hostState.cards) return broadcastCardsState();
   viewState = JSON.parse(JSON.stringify(hostState));
   channel.pub(`${TOPIC_PREFIX}/${roomCode}/state`, 'state', { s: viewState, t: Date.now() }, { retain: true });
   hostRender();
@@ -1450,6 +1456,29 @@ function broadcastCardsState(){
     channel.pub(`${TOPIC_PREFIX}/${roomCode}/hand/${pid}`, 'hand', { hand: c.hands[pid]||[], t: Date.now() }, { retain: true });
   }
   hostRender();
+  czMaybeBotTurn();
+}
+// The lobby allows bots in cards mode, but nothing played for them, so the game stalled on a bot's turn.
+// Bots play their first legal card (random color/target), else draw.
+let czBotTimer = null;
+function czMaybeBotTurn(){
+  const c = hostState?.cards;
+  if(!c || c.winner) return;
+  const pid = c.playerOrder[c.turn];
+  if(!hostState.players[pid]?.isBot) return;
+  clearTimeout(czBotTimer);
+  czBotTimer = setTimeout(() => {
+    const c2 = hostState?.cards;
+    if(!c2 || c2.winner || c2.playerOrder[c2.turn] !== pid) return;
+    const card = (c2.hands[pid]||[]).find(czIsPlayable);
+    if(!card) return czHandleDraw(pid);
+    if(c2.hands[pid].length === 2) c2.saidUno[pid] = true;
+    const others = c2.playerOrder.filter(x => x !== pid && c2.hands[x]);
+    const color = czNeedsColor(card) ? CARDS_COLORS[Math.floor(Math.random()*CARDS_COLORS.length)] : undefined;
+    const target = czNeedsTarget(card) ? others[Math.floor(Math.random()*others.length)] : undefined;
+    czHandlePlay(pid, card.id, color, target);
+    if(c2.hands[pid]?.some(x => x.id === card.id)) czHandleDraw(pid); // play was rejected: don't stall
+  }, 1200);
 }
 
 function czTopCard(){ return hostState.cards.discard[hostState.cards.discard.length-1]; }
@@ -1627,6 +1656,7 @@ function czApplyEffect(pid, card, chosenColor, targetId){
       const victim = c.lastAttacker || nextId;
       czDrawCards(victim, 4);
       czFeed(`REV+4 → ${czPlayerName(victim)} draws 4 ⇄`);
+      c.drawPenalty = 0; c.drawType = null; c.lastAttacker = null; // penalty is resolved, don't charge it again
       czAdvanceTurn(); break;
     }
     default: czAdvanceTurn();
@@ -1653,6 +1683,8 @@ function czHandlePlay(pid, cardId, chosenColor, targetId){
     czDrawCards(pid, 2);
   }
   czApplyEffect(pid, card, chosenColor, targetId);
+  // Effects (dump color, steal, swap) can empty a hand too
+  for(const id of c.playerOrder){ if(!c.winner && c.hands[id]?.length === 0) czCheckWinner(id); }
   broadcastCardsState();
 }
 function czHandleDraw(pid){
@@ -2013,7 +2045,8 @@ function startRound(){
   hostState.deadline = Date.now() + (hostState.settings.answerSec*1000);
   broadcastState();
   scheduleBotAnswers();
-  startTimer(()=>{ fillMissingAnswers(); startVoting(); });
+  // Phones auto-send typed answers at 0s; give them 1.5s to arrive before filling "(no answer)"
+  startTimer(()=>{ setTimeout(()=>{ if(hostState?.phase === 'answering'){ fillMissingAnswers(); startVoting(); } }, 1500); });
 }
 
 function fillMissingAnswers(){
@@ -2167,10 +2200,23 @@ function hostRender(){
   // Same screen, only the countdown moved: update the timer in place.
   if(main === lastAppKey && screen === lastScreen){ updateTimerOnly(showTimer, left); return; }
   document.querySelectorAll('.timer-mega').forEach(m => m.remove());
+  // A player joining re-renders the lobby; keep what the host was typing and which panels were open
+  const keepIds = ['customPrompts','ctxInput','keyInput'];
+  const keep = s.phase === 'lobby' ? {
+    vals: keepIds.map(id => document.getElementById(id)?.value),
+    open: [...app.querySelectorAll('details')].map(d => d.open),
+    focus: document.activeElement?.id, sel: document.activeElement?.selectionStart,
+  } : null;
   setApp(`
     ${showTimer ? `<div class="timer ${left<=5?'warn':''}">${left}s</div>` : ''}
     ${megaTimer}
     ${main.replace('class="stack host"', `class="stack host ${fadeClass(screen)}"`)}`, main);
+  if(keep){
+    keepIds.forEach((id, i) => { const el = document.getElementById(id); if(el && keep.vals[i] != null) el.value = keep.vals[i]; });
+    app.querySelectorAll('details').forEach((d, i) => { if(keep.open[i] != null) d.open = keep.open[i]; });
+    const fe = keep.focus && document.getElementById(keep.focus);
+    if(fe && keepIds.includes(keep.focus)){ fe.focus(); if(keep.sel != null) try { fe.setSelectionRange(keep.sel, keep.sel); } catch {} }
+  }
 
   if(s.phase==='lobby'){
     const btn = document.getElementById('startBtn');
@@ -2739,6 +2785,7 @@ function renderHostCards(){
         ${N} players
         <span style="opacity:.5">·</span>
         <span style="cursor:pointer;color:var(--red)" id="czExitBtn">Exit</span>
+        ${c.winner ? '' : `<span style="opacity:.5">·</span><span style="cursor:pointer" id="czSkipBtn">Skip turn</span>`}
       </div>
       <div class="cards-table">
         <div class="direction-ring${dirClass}">
@@ -2781,6 +2828,9 @@ function attachHostCardsHandlers(){
   if(ex) ex.onclick = leaveGame;
   const nx = document.getElementById('czNextBtn');
   if(nx) nx.onclick = ()=>{ startCardsGame(); };
+  // Someone left or fell asleep on their turn: the host draws for them and moves on
+  const sk = document.getElementById('czSkipBtn');
+  if(sk) sk.onclick = ()=>{ const c = hostState.cards; if(c && !c.winner) czHandleDraw(c.playerOrder[c.turn]); };
 }
 
 function renderHostFinal(){
@@ -2839,7 +2889,12 @@ function renderNameEntry(){
 function ensurePlayerChannel(){
   if(channel) return;
   channel = makeChannel();
-  channel.on('state', payload => { viewState = payload.s; playerRender(); });
+  channel.on('state', payload => {
+    viewState = payload.s;
+    // Host reloaded or connected late and doesn't know us: say hello again (throttled) instead of sitting on "You're in!"
+    if(!viewState?.players?.[me.id] && Date.now() - lastRehello > 2000){ lastRehello = Date.now(); sendHello(); }
+    playerRender();
+  });
   channel.on('hand', payload => { myHand = payload.hand || []; playerRender(); });
   channel.onConnect(()=>{
     channel.sub(`${TOPIC_PREFIX}/${roomCode}/state`);
@@ -2943,6 +2998,10 @@ function playerRender(){
   else if(s.phase==='scores') body = renderPlayerScores(myP);
   else if(s.phase==='final') body = renderPlayerFinal(myP);
 
+  // Keep half-typed answers when the screen redraws (e.g. someone joins mid-round)
+  const typed = {};
+  document.querySelectorAll('textarea[data-pid]').forEach(t => { if(t.value && !t.disabled) typed[t.dataset.pid] = t.value; });
+  const typedFocus = document.activeElement?.matches?.('textarea[data-pid]') ? document.activeElement.dataset.pid : null;
   if(!setApp(`
     ${showTimer ? `<div class="timer ${left<=5?'warn':''}">${left}s</div>` : ''}
     <div class="header">
@@ -2954,6 +3013,7 @@ function playerRender(){
     </div>
     <div class="center"><div class="stack ${fadeClass(`${s.phase}|${s.round}|${s.voteIdx}`)}">${body}</div></div>
   `)) return;
+  document.querySelectorAll('textarea[data-pid]').forEach(t => { if(typed[t.dataset.pid] && !t.value){ t.value = typed[t.dataset.pid]; if(t.dataset.pid === typedFocus) t.focus(); } });
   attachPlayerHandlers();
   const exitB = document.getElementById('exitBtn');
   if(exitB) exitB.onclick = leaveGame;
@@ -3413,7 +3473,7 @@ function renderPlayerCards(myP){
     return renderCzCard(card, { playable, unplayable: myTurn && !playable });
   }).join('');
   const canStack = (myHand||[]).some(card => pCzIsPlayable(card, c));
-  const showPass = myTurn && c.drawPenalty > 0 && !canStack;
+  const showPass = myTurn && c.drawPenalty > 0; // you may take it even if you could stack
   const showUno = myTurn && (myHand||[]).length === 2 && !c.saidUno[me.id];
   const showDraw = myTurn && c.drawPenalty === 0;
   const otherPlayers = c.playerOrder.filter(pid => pid !== me.id).map(pid => {
@@ -3662,6 +3722,14 @@ function attachPlayerHandlers(){
       channel.pub(`${TOPIC_PREFIX}/${roomCode}/cmd`, 'impClue', { pid: me.id, text });
       impClueBtn.disabled = true;
       if(inp) inp.disabled = true;
+      // Host silently rejects the secret words; if the turn hasn't moved on, let them try again
+      const idx = viewState?.imp?.clueIndex;
+      setTimeout(()=>{
+        if(viewState?.phase === 'imp_clue' && viewState.imp?.clueIndex === idx && impClueBtn.isConnected){
+          impClueBtn.disabled = false; if(inp){ inp.disabled = false; inp.focus(); }
+          toast("Clue didn't go through. You can't use the secret word, so try another.");
+        }
+      }, 2500);
     };
   }
   const impClueInput = document.getElementById('impClueInput');
